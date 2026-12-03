@@ -23,11 +23,11 @@ See [architecture.mmd](./docs/architecture.mmd).
 
 | Component | Value |
 |---|---|
-| Source account | `366554472163` |
-| Source principal | `arn:aws:iam::366554472163:user/inno-bryan` |
-| Target account | `666102402326` |
+| Source account | `111111111111` |
+| Source principal | `arn:aws:iam::111111111111:user/inno-bryan` |
+| Target account | `222222222222` |
 | Target role | `Project01-CrossAccountAuditRole` |
-| Target role ARN | `arn:aws:iam::666102402326:role/Project01-CrossAccountAuditRole` |
+| Target role ARN | `arn:aws:iam::222222222222:role/Project01-CrossAccountAuditRole` |
 | Source-side policy | `Project01-AssumeCrossAccountAuditRole` |
 | Target-side policy | `Project01-IAMReadOnlyAuditPolicy` |
 

@@ -1,0 +1,45 @@
+# Terraform working directory and state
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+crash.log
+crash.*.log
+
+# Local variable files
+**/terraform.tfvars
+**/terraform.tfvars.json
+
+# Override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# CLI configuration and plan files
+.terraformrc
+terraform.rc
+*.tfplan
+# Terraform state, plans, and local artifacts
+*.tfstate*
+*.tfplan
+*.plan
+/terraform/environments/dev/$planPath
+
+# SSM request payloads and local execution files
+**/ssm-*.json
+
+# Local secrets and credentials
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+*credentials*
+*secret*.json
+
+# Terraform variable files (keep only the example)
+**/*.tfvars
+!**/terraform.tfvars.example

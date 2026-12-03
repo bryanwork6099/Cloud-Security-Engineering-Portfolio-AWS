@@ -1,0 +1,83 @@
+flowchart TB
+    Internet((Internet))
+
+    subgraph AWS["AWS Region: ap-southeast-1"]
+        IGW["Internet Gateway"]
+
+        subgraph VPC["VPC: 10.0.0.0/16"]
+
+            subgraph AZA["Availability Zone A"]
+                subgraph PUBA["Public subnet A - 10.0.1.0/24"]
+                    ALB["Application Load Balancer"]
+                    NATA["NAT Gateway A"]
+                end
+
+                subgraph APPA["Private application subnet A - 10.0.10.0/24"]
+                    EC2A["EC2 Application A<br/>Private instance<br/>TCP 8080"]
+                end
+
+                subgraph DATAA["Isolated database subnet A - 10.0.100.0/24"]
+                    RDS["Amazon RDS PostgreSQL<br/>Encrypted storage<br/>TCP 5432"]
+                end
+            end
+
+            subgraph AZB["Availability Zone B"]
+                subgraph PUBB["Public subnet B - 10.0.2.0/24"]
+                    NATB["NAT Gateway B"]
+                end
+
+                subgraph APPB["Private application subnet B - 10.0.20.0/24"]
+                    EC2B["EC2 Application B<br/>Private instance<br/>TCP 8080"]
+                end
+
+                subgraph DATAB["Isolated database subnet B - 10.0.200.0/24"]
+                    DBSUB["RDS DB subnet group"]
+                end
+            end
+
+            RTAPPA["Application route table A"]
+            RTAPPB["Application route table B"]
+            RTDATAA["Database route table A"]
+            RTDATAB["Database route table B"]
+
+            S3EP["S3 Gateway VPC Endpoint"]
+            FLOW["VPC Flow Logs"]
+        end
+
+        CW["CloudWatch Logs<br/>14-day retention"]
+        S3["S3 Flow Log bucket<br/>90-day lifecycle"]
+        SSM["AWS Systems Manager"]
+        SECRET["AWS Secrets Manager<br/>RDS-managed credentials"]
+    end
+
+    Internet --> IGW
+    IGW --> ALB
+
+    ALB -->|"HTTP 80 / TCP 8080"| EC2A
+    ALB -->|"HTTP 80 / TCP 8080"| EC2B
+
+    EC2A -->|"PostgreSQL TLS 5432"| RDS
+    EC2B -->|"PostgreSQL TLS 5432"| RDS
+
+    EC2A -.->|"Outbound HTTPS via NAT A"| NATA
+    EC2B -.->|"Outbound HTTPS via NAT B"| NATB
+
+    NATA --> IGW
+    NATB --> IGW
+
+    EC2A -.->|"SSM management via NAT"| SSM
+    EC2B -.->|"SSM management via NAT"| SSM
+
+    EC2A --> RTAPPA
+    EC2B --> RTAPPB
+
+    RTAPPA -.->|"S3 route"| S3EP
+    RTAPPB -.->|"S3 route"| S3EP
+    RTDATAA -.->|"Route table association"| S3EP
+    RTDATAB -.->|"Route table association"| S3EP
+
+    RDS -.-> SECRET
+
+    VPC -.-> FLOW
+    FLOW --> CW
+    FLOW --> S3

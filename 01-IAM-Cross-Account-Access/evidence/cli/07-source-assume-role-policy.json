@@ -1,0 +1,11 @@
+{
+    "Version":  "2012-10-17",
+    "Statement":  [
+                      {
+                          "Effect":  "Allow",
+                          "Sid":  "AllowAssumeProject01AuditRole",
+                          "Resource":  "arn:aws:iam::666102402326:role/Project01-CrossAccountAuditRole",
+                          "Action":  "sts:AssumeRole"
+                      }
+                  ]
+}

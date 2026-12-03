@@ -1,0 +1,18 @@
+flowchart LR
+    subgraph A["Source AWS Account — 366554472163"]
+        U["IAM user: inno-bryan"]
+        P["Customer-managed policy<br/>Project01-AssumeCrossAccountAuditRole<br/>sts:AssumeRole on one target role"]
+        U --> P
+    end
+
+    subgraph B["Target AWS Account — 666102402326"]
+        T["Project01-CrossAccountAuditRole<br/>Trust: source IAM user ARN<br/>Condition: exact sts:ExternalId"]
+        R["Project01-IAMReadOnlyAuditPolicy<br/>Read-only IAM inspection actions"]
+        T --> R
+        R --> I["IAM audit APIs<br/>ListRoles / GetRole / GetPolicy"]
+    end
+
+    P -->|"STS AssumeRole + External ID"| T
+    T -->|"Temporary STS session<br/>max 1 hour"| R
+
+    X["Unauthorized IAM write request<br/>iam:CreateRole"] -. "AccessDenied" .-> R

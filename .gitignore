@@ -1,0 +1,56 @@
+# AWS credentials and configuration
+.aws/
+.aws-sam/
+credentials
+config
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*secret*
+*credentials*
+*token*
+*external-id*
+*external_id*
+
+# Private keys and certificates
+*.crt
+*.cer
+*.der
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Node.js
+node_modules/
+
+# Build outputs
+dist/
+build/
+*.log
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

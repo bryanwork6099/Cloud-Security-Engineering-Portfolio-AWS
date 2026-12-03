@@ -1,0 +1,4 @@
+﻿{
+    "Account": "666102402326",
+    "Arn": "arn:aws:sts::666102402326:assumed-role/Project01-CrossAccountAuditRole/Project01EvidenceCapture"
+}

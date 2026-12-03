@@ -1,0 +1,18 @@
+{
+    "Version":  "2012-10-17",
+    "Statement":  [
+                      {
+                          "Sid":  "TrustSpecificSourceIAMUser",
+                          "Effect":  "Allow",
+                          "Principal":  {
+                                            "AWS":  "arn:aws:iam::366554472163:user/inno-bryan"
+                                        },
+                          "Action":  "sts:AssumeRole",
+                          "Condition":  {
+                                            "StringEquals":  {
+                                                                 "sts:ExternalId":  "\u003cREDACTED_EXTERNAL_ID\u003e"
+                                                             }
+                                        }
+                      }
+                  ]
+}

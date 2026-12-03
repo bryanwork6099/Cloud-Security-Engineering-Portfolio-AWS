@@ -1,0 +1,8 @@
+﻿{
+    "AttachedPolicies": [
+        {
+            "PolicyName": "Project01-IAMReadOnlyAuditPolicy",
+            "PolicyArn": "arn:aws:iam::666102402326:policy/Project01-IAMReadOnlyAuditPolicy"
+        }
+    ]
+}

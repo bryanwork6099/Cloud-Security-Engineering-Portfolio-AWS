@@ -1,0 +1,15 @@
+Test: Attempt to assume the target audit role using an incorrect External ID
+Expected result: AccessDenied
+Observed result: PASS
+
+Source identity:
+arn:aws:iam::366554472163:user/inno-bryan
+
+Requested action:
+sts:AssumeRole
+
+Target role:
+arn:aws:iam::666102402326:role/Project01-CrossAccountAuditRole
+
+AWS response:
+AccessDenied - The AssumeRole request was rejected because the supplied External ID did not satisfy the target role trust policy.

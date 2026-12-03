@@ -1,0 +1,30 @@
+# AWS credentials and local configuration
+.aws/
+**/credentials
+**/config
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Terraform state
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# Environment files and secrets
+.env
+.env.*
+*secret*
+*credential*
+*token*
+*external-id*
+
+# Local output / editor files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+# Allow sanitized invalid External ID test evidence
+!evidence/cli/08-invalid-external-id-test.txt
+!evidence/screenshots/07-invalid-external-id-test.png

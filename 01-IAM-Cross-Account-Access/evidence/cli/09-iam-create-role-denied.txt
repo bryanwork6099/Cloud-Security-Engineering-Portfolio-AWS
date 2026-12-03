@@ -1,0 +1,15 @@
+Test: Attempt to create an IAM role using the assumed audit role
+Expected result: AccessDenied
+Observed result: PASS
+
+Caller:
+arn:aws:sts::666102402326:assumed-role/Project01-CrossAccountAuditRole/Project01EvidenceCapture
+
+Denied action:
+iam:CreateRole
+
+Target resource:
+arn:aws:iam::666102402326:role/Project01-UnauthorizedWriteTest
+
+AWS response:
+AccessDenied - The assumed role is not authorized to perform iam:CreateRole because no identity-based policy allows this action.

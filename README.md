@@ -2,42 +2,65 @@
 
 A hands-on portfolio of AWS cloud security engineering projects focused on identity security, infrastructure protection, threat detection, security automation, and cloud-native security architecture.
 
-The portfolio demonstrates practical implementation, security validation, documentation, and evidence collection using AWS services, AWS CLI, PowerShell, and infrastructure-as-code where appropriate.
+The portfolio demonstrates practical implementation, security validation, technical documentation, and evidence collection using AWS services, AWS CLI, PowerShell, Terraform, and other infrastructure-as-code and security tools.
 
 ## Portfolio Structure
 
-Each project is maintained in its own directory and includes relevant documentation, architecture diagrams, deployment scripts, and validation evidence.
+Each project is maintained in its own directory and includes relevant documentation, architecture diagrams, deployment or configuration code, and validation evidence.
+
+The projects are developed and published incrementally. Each project is validated and documented before moving on to the next.
 
 ## Projects
 
 | No. | Project | Focus | Status |
 |---|---|---|---|
-| 01 | [IAM Cross-Account Access](./01-IAM-Cross-Account-Access/) | Cross-account IAM role assumption, trust policies, External ID, least privilege, and authorization testing | Implementation, validation, and evidence completed |
-| 02–11 | Additional projects | Cloud security engineering projects | Planned |
+| 01 | [IAM Cross-Account Access](./01-IAM-Cross-Account-Access/) | Cross-account IAM role assumption, trust policies, External ID, least privilege, and authorization testing | Completed and published |
+| 02 | [VPC Infrastructure as Code](./02-VPC-Infrastructure-as-Code/) | Terraform-based VPC architecture, network segmentation, security groups, NACLs, private compute, RDS, VPC Flow Logs, and network validation | Implementation, validation, documentation, and CLI evidence published; screenshots in progress |
+| 03 | CI/CD Security Pipeline | Secure build and deployment workflows, automated security scanning, and pipeline protection | Planned |
+| 04 | Cloud Security Audit | AWS configuration assessment, security posture review, and compliance-oriented checks | Planned |
+| 05 | Centralized Logging | Centralized collection, retention, and analysis of AWS security logs | Planned |
+| 06 | Break-Glass Access | Emergency access design, controlled privilege escalation, and access auditing | Planned |
+| 07 | Secrets Management | Secure storage, access control, rotation, and management of application secrets | Planned |
+| 08 | Threat Modeling and Risk Analysis | Cloud threat modeling, attack surfaces, trust boundaries, and risk mitigation | Planned |
+| 09 | Cloud Threat Detection and Incident Response | Threat detection, alerting, investigation, and incident response automation | Planned |
+| 10 | Data Protection and Encryption | Data security, encryption at rest and in transit, and key management | Planned |
+| 11 | Web Application Security | Web application protection, AWS WAF, attack mitigation, and security monitoring | Planned |
 
-## Project Documentation
+## Project Documentation and Evidence
 
-Each completed project aims to include:
+Completed projects aim to include the following materials where applicable:
 
-- **README:** Objectives, architecture, implementation, security controls, and validation results.
-- **Architecture:** A diagram showing the relevant AWS services and trust boundaries.
-- **Scripts:** Deployment, configuration, verification, or cleanup scripts where applicable.
-- **CLI evidence:** Sanitized AWS CLI output demonstrating configuration and test results.
-- **Screenshots:** Supporting visual evidence from AWS Console and command-line validation.
+- **README:** Project objectives, architecture, implementation, security controls, validation results, and limitations.
+- **Architecture:** Diagrams showing AWS services, network flows, and trust boundaries.
+- **Infrastructure as Code:** Terraform configurations and reusable modules where appropriate.
+- **Scripts:** Deployment, configuration, verification, and cleanup scripts where applicable.
+- **CLI Evidence:** Sanitized AWS CLI output demonstrating deployed configurations and validation results.
+- **Screenshots:** Supporting visual evidence from the AWS Console and command-line validation.
+- **Security Documentation:** Threat models, implementation decisions, cost considerations, and operational guidance.
 
 ## Security and Evidence Handling
 
 Security is a core consideration throughout this portfolio.
 
 - No AWS access keys, secret keys, session tokens, passwords, or private keys should be committed.
-- External IDs and other sensitive configuration values must be redacted.
-- Evidence is reviewed for sensitive information before publication.
-- AWS resources are subject to cleanup after project validation and publication.
+- Account identifiers, IAM identities, resource identifiers, IP addresses, DNS names, and sensitive configuration values are redacted from published evidence where appropriate.
+- Terraform state files, execution plans, local variable files, and temporary request payloads are excluded from version control.
+- Source code and evidence are reviewed for exposed secrets before publication.
+- AWS resources are deployed with consideration for least privilege, network segmentation, encryption, logging, and monitoring.
+- Resource costs and cleanup implications are documented for projects that use billable AWS services.
 
 ## Technology
 
-The portfolio uses AWS cloud services and supporting tools, including AWS IAM, AWS Organizations, AWS STS, AWS CLI, PowerShell, Git, and GitHub. Additional technologies vary by project.
+The portfolio uses AWS cloud services and supporting tools, including:
+
+- **AWS:** IAM, AWS Organizations, STS, VPC, EC2, RDS, S3, CloudWatch, CloudTrail, AWS WAF, and other services as required.
+- **Infrastructure as Code:** Terraform.
+- **Automation and validation:** AWS CLI, PowerShell, and Python where appropriate.
+- **Security tooling:** Gitleaks, Trivy, and other project-specific security scanners.
+- **Version control:** Git and GitHub.
+
+Technologies vary depending on each project's objectives and architecture.
 
 ## Disclaimer
 
-These projects are independently developed learning and portfolio exercises. They are not production deployments or representations of an employer's infrastructure.
+These projects are independently developed learning and portfolio exercises. They demonstrate hands-on technical implementation and security engineering practices. They are not production deployments, certifications of compliance, or representations of an employer's infrastructure.

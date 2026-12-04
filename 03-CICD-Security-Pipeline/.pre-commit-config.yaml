@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: Gitleaks project secret detection
+        entry: gitleaks dir 03-CICD-Security-Pipeline --config 03-CICD-Security-Pipeline/.gitleaks.toml --redact --no-banner
+        language: system
+        pass_filenames: false
+        always_run: true

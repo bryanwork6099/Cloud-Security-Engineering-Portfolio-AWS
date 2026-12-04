@@ -1,0 +1,165 @@
+﻿name: CI-CD Security Pipeline
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '03-CICD-Security-Pipeline/**'
+      - '.github/workflows/cicd-security-pipeline.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '03-CICD-Security-Pipeline/**'
+      - '.github/workflows/cicd-security-pipeline.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cicd-security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-sast:
+    name: Unit Tests and Semgrep SAST
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 03-CICD-Security-Pipeline
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: 03-CICD-Security-Pipeline/requirements-dev.txt
+
+      - name: Install project dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+
+      - name: Run unit tests
+        run: python -m pytest tests -v
+
+      - name: Install Semgrep
+        run: python -m pip install semgrep==1.188.0
+
+      - name: Run custom Semgrep security rules
+        run: |
+          semgrep scan \
+            --config policies/semgrep-rules/python-security.yml \
+            --project-root "$PWD" \
+            --error \
+            app tests
+
+  secret-scan:
+    name: Gitleaks Secret Detection
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.24.x'
+
+      - name: Install Gitleaks
+        run: go install github.com/zricethezav/gitleaks/v8@v8.30.1
+
+      - name: Scan Project 03 for secrets
+        working-directory: 03-CICD-Security-Pipeline
+        run: |
+          "$(go env GOPATH)/bin/gitleaks" dir . \
+            --config .gitleaks.toml \
+            --redact \
+            --no-banner
+
+  dependency-audit:
+    name: Python Dependency Vulnerability Audit
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 03-CICD-Security-Pipeline
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Install pip-audit
+        run: python -m pip install pip-audit==2.10.1
+
+      - name: Audit application dependencies
+        run: pip-audit -r requirements-dev.txt
+
+  infrastructure-scan:
+    name: Checkov Infrastructure as Code Scan
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 03-CICD-Security-Pipeline
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Install Checkov
+        run: python -m pip install checkov==3.1.47
+
+      - name: Scan Terraform configuration
+        run: |
+          checkov \
+            --directory terraform \
+            --config-file policies/checkov-config/checkov.yaml \
+            --quiet \
+            --compact
+
+  container-security:
+    name: Docker Build and Trivy Image Scan
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 03-CICD-Security-Pipeline
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Verify non-root container configuration
+        run: |
+          grep -Eq '^USER[[:space:]]+appuser$' Dockerfile
+
+      - name: Build application container
+        run: |
+          docker build --pull \
+            --tag cicd-security-demo:${{ github.sha }} \
+            .
+
+      - name: Scan container image with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: image
+          image-ref: cicd-security-demo:${{ github.sha }}
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL

@@ -54,3 +54,5 @@ build/
 Thumbs.db
 .vscode/
 .idea/
+# Pytest
+.pytest_cache/

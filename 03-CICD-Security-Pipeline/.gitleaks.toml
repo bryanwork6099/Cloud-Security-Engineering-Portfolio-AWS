@@ -1,0 +1,12 @@
+title = "CI/CD Security Pipeline Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Exclude generated Python environments and test caches"
+paths = [
+    '''(^|/)\.venv/''',
+    '''(^|/)\.pytest_cache/''',
+    '''(^|/)__pycache__/'''
+]

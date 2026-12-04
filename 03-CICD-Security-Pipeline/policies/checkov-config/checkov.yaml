@@ -1,0 +1,10 @@
+﻿# Checkov configuration for the CI/CD security pipeline.
+framework:
+  - terraform
+
+directory:
+  - terraform
+
+quiet: false
+compact: true
+soft-fail: false

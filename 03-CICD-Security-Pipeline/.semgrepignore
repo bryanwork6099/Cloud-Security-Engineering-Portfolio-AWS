@@ -1,0 +1,14 @@
+﻿# Generated Python files and environments
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Terraform generated files
+.terraform/
+
+# Git metadata
+.git/
+
+# Generated reports and evidence
+reports/
+evidence/

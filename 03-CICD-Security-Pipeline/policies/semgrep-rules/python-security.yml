@@ -1,0 +1,52 @@
+rules:
+  - id: cicd.flask.debug-mode
+    message: Flask debug mode must not be enabled in deployed applications.
+    severity: ERROR
+    languages:
+      - python
+    pattern: app.run(..., debug=True, ... )
+    metadata:
+      category: security
+      technology:
+        - flask
+      confidence: HIGH
+      impact: HIGH
+      references:
+        - https://flask.palletsprojects.com/en/stable/debugging/
+
+  - id: cicd.python.subprocess-shell-true
+    message: Avoid shell=True because untrusted input can lead to command injection.
+    severity: ERROR
+    languages:
+      - python
+    pattern-either:
+      - pattern: subprocess.run(..., shell=True, ...)
+      - pattern: subprocess.Popen(..., shell=True, ...)
+      - pattern: subprocess.call(..., shell=True, ...)
+      - pattern: subprocess.check_call(..., shell=True, ...)
+      - pattern: subprocess.check_output(..., shell=True, ...)
+    metadata:
+      category: security
+      technology:
+        - python
+      confidence: HIGH
+      impact: HIGH
+      cwe:
+        - "CWE-78"
+
+  - id: cicd.python.unsafe-pickle
+    message: Do not deserialize untrusted data with pickle.
+    severity: ERROR
+    languages:
+      - python
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+    metadata:
+      category: security
+      technology:
+        - python
+      confidence: HIGH
+      impact: HIGH
+      cwe:
+        - "CWE-502"

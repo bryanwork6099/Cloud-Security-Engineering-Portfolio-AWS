@@ -2,11 +2,15 @@
 
 ## Overview
 
-This project demonstrates a read-only AWS security posture assessment using Prowler. It evaluates AWS configurations against security best practices and selected compliance-oriented checks, generates structured findings, and validates selected findings independently using AWS CLI.
+This project demonstrates a read-only AWS security posture assessment using Prowler. It evaluates AWS configurations against security best practices and selected compliance-oriented checks, generates structured findings, and independently validates selected observations using AWS CLI.
 
 The objective is to identify potential security weaknesses, assess their impact, and prioritize further investigation.
 
-This project does not automatically remediate findings or certify regulatory compliance.
+The assessment uses a dedicated IAM audit role with the AWS-managed `SecurityAudit` and `ViewOnlyAccess` policies. No automatic remediation was performed.
+
+This project does not certify regulatory compliance or establish that every failed finding represents an exploitable vulnerability.
+
+**Project Status:** Completed and published.
 
 ## Objectives
 
@@ -54,6 +58,9 @@ Sanitized Findings Register
         |
         v
 AWS CLI Live Validation
+        |
+        v
+Published Documentation and Evidence
 ```
 
 ## Technology Stack
@@ -125,7 +132,7 @@ A failed check indicates that the evaluated configuration did not satisfy the ch
 
 Refer to [Security Findings Matrix](docs/security-findings-matrix.md) for detailed interpretation and recommendations.
 
-## Live Validation
+## Independent CLI Validation
 
 Selected findings were independently validated using read-only AWS CLI commands in `ap-southeast-1`.
 
@@ -139,6 +146,8 @@ Key observations:
 - Both inspected running EC2 instances already had `HttpTokens=required`.
 
 These observations are limited to the selected Region and the resources inspected during validation.
+
+Refer to [Validation Report](docs/validation-report.md) and the CLI evidence directory for the validation details.
 
 ## Security and Evidence Handling
 
@@ -165,10 +174,14 @@ These observations are limited to the selected Region and the resources inspecte
 │   │   ├── README.md
 │   │   └── run-20261204-154726/
 │   │       ├── audit-summary.json
+│   │       ├── live-validation-20261204.txt
 │   │       └── sanitized-findings-register.csv
 │   └── screenshots/
-│       └── README.md
-└── scripts/
+│       ├── README.md
+│       ├── live-cli-validation.png
+│       ├── prowler-assessment-summary.png
+│       └── failed-findings-by-service.png
+└── reports/  (local only; excluded from Git)
 ```
 
 Raw reports and local IAM configuration are intentionally excluded from the published project structure.

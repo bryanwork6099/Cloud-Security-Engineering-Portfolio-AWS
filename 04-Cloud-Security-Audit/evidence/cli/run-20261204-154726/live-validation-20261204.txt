@@ -1,0 +1,27 @@
+﻿AWS CLOUD SECURITY AUDIT - LIVE CLI VALIDATION
+Assessment date: 2026-12-04
+AWS Region: ap-southeast-1
+AWS CLI profile: prowler-audit
+
+Identity verification
+Result: PASS
+Assumed role: ProwlerAuditRole
+
+EBS default encryption
+Command: aws ec2 get-ebs-encryption-by-default
+Result: False
+Observation: Account-level EBS default encryption is not enabled.
+
+GuardDuty
+Command: aws guardduty list-detectors
+Detector count: 0
+Observation: No GuardDuty detector was found in the selected Region.
+
+CloudTrail
+Command: aws cloudtrail describe-trails
+Trail count: 0
+Observation: No CloudTrail trail was found in the selected Region.
+
+Scope: Read-only validation in ap-southeast-1.
+Remediation: None performed.
+Sensitive identifiers: Excluded.

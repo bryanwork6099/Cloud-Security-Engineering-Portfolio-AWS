@@ -56,3 +56,6 @@ Thumbs.db
 .idea/
 # Pytest
 .pytest_cache/
+
+# Cloud Security Audit - private raw assessment reports
+04-Cloud-Security-Audit/reports/

@@ -1,0 +1,23 @@
+﻿{
+    "Project":  "04 - Cloud Security Audit",
+    "AssessmentDate":  "2026-12-04",
+    "Tool":  "Prowler",
+    "ProwlerVersion":  "5.53.0",
+    "Region":  "ap-southeast-1",
+    "ChecksExecuted":  677,
+    "CsvRecords":  3110,
+    "StatusCounts":  {
+                         "MANUAL":  6,
+                         "PASS":  2305,
+                         "FAIL":  799
+                     },
+    "FailedSeverityCounts":  {
+                                 "low":  176,
+                                 "critical":  3,
+                                 "medium":  284,
+                                 "high":  336
+                             },
+    "FailedCheckGroups":  146,
+    "RawReportsPublished":  false,
+    "RemediationPerformed":  false
+}

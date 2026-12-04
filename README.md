@@ -17,7 +17,7 @@ The projects are developed and published incrementally. Each project is validate
 | 01 | [IAM Cross-Account Access](./01-IAM-Cross-Account-Access/) | Secure cross-account IAM access using role assumption, trust policies, External ID, and least-privilege permissions. | Completed and published |
 | 02 | [VPC Infrastructure as Code](./02-VPC-Infrastructure-as-Code/) | Segmented AWS network architecture using Terraform, private workloads, security groups, network ACLs, RDS, and centralized VPC Flow Logs. | Completed and published |
 | 03 | [CI/CD Security Pipeline](./03-CICD-Security-Pipeline/) | Secure build and deployment workflows, automated security scanning, and pipeline protection. | Completed and published |
-| 04 | [Cloud Security Audit](./04-Cloud-Security-Audit/) | AWS configuration assessment, security posture review, Prowler findings, and independent CLI validation. | Completed — publication pending |
+| 04 | [Cloud Security Audit](./04-Cloud-Security-Audit/) | AWS configuration assessment, security posture review, Prowler findings, and independent CLI validation. | Completed and published |
 | 05 | Centralized Logging | Centralized collection, retention, and analysis of AWS security logs. | Planned |
 | 06 | Break-Glass Access | Emergency access design, controlled privilege escalation, and access auditing. | Planned |
 | 07 | Secrets Management | Secure storage, access control, rotation, and management of application secrets. | Planned |

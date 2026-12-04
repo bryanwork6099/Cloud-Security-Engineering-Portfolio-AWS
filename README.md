@@ -14,9 +14,9 @@ The projects are developed and published incrementally. Each project is validate
 
 | No. | Project | Focus | Status |
 |---|---|---|---|
-| 01 | [IAM Cross-Account Access](./01-IAM-Cross-Account-Access/) | Successfully designed and deployed a secure cross-account IAM access model using role assumption, trust policies, External ID, and least-privilege permissions. | Completed and published |
-| 02 | [VPC Infrastructure as Code](./02-VPC-Infrastructure-as-Code/) | Successfully designed and deployed a segmented AWS network architecture using Terraform, featuring private workloads, security groups, network ACLs, RDS, and centralized VPC Flow Logs. | Completed and published |
-| 03 | CI/CD Security Pipeline | Secure build and deployment workflows, automated security scanning, and pipeline protection | Planned |
+| 01 | [IAM Cross-Account Access](./01-IAM-Cross-Account-Access/) | Cross-account IAM role assumption, trust policies, External ID, least privilege, and authorization testing | Completed and published |
+| 02 | [VPC Infrastructure as Code](./02-VPC-Infrastructure-as-Code/) | Terraform-based network architecture, subnet segmentation, security groups, NACLs, private workloads, RDS, and VPC Flow Logs | Completed and published |
+| 03 | [CI/CD Security Pipeline](./03-CICD-Security-Pipeline/) | Automated secret detection, SAST, dependency auditing, IaC scanning, container security, and pipeline protection | Implementation and local validation completed; hosted CI verification pending |
 | 04 | Cloud Security Audit | AWS configuration assessment, security posture review, and compliance-oriented checks | Planned |
 | 05 | Centralized Logging | Centralized collection, retention, and analysis of AWS security logs | Planned |
 | 06 | Break-Glass Access | Emergency access design, controlled privilege escalation, and access auditing | Planned |

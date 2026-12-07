@@ -1,43 +1,175 @@
 {
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "AssumeProject05ArchiveDeploymentRole",
-      "Effect": "Allow",
-      "Action": "sts:AssumeRole",
-      "Resource": "arn:aws:iam::666102402326:role/Project05-CentralizedLoggingRole"
-    },
-    {
-      "Sid": "ManageProject05ConfigRecorderRole",
-      "Effect": "Allow",
-      "Action": [
-        "iam:CreateRole",
-        "iam:DeleteRole",
-        "iam:GetRole",
-        "iam:TagRole",
-        "iam:UntagRole",
-        "iam:UpdateAssumeRolePolicy",
-        "iam:PutRolePolicy",
-        "iam:GetRolePolicy",
-        "iam:DeleteRolePolicy",
-        "iam:ListRolePolicies",
-        "iam:ListAttachedRolePolicies"
-      ],
-      "Resource": "arn:aws:iam::366554472163:role/Project05-ConfigRecorderRole"
-    },
-    {
-      "Sid": "AttachApprovedAWSConfigManagedPolicy",
-      "Effect": "Allow",
-      "Action": [
-        "iam:AttachRolePolicy",
-        "iam:DetachRolePolicy"
-      ],
-      "Resource": "arn:aws:iam::366554472163:role/Project05-ConfigRecorderRole",
-      "Condition": {
-        "ArnEquals": {
-          "iam:PolicyARN": "arn:aws:iam::aws:policy/service-role/AWS_ConfigRole"
-        }
-      }
-    }
-  ]
+    "Version":  "2012-10-17",
+    "Statement":  [
+                      {
+                          "Sid":  "AssumeProject05ArchiveDeploymentRole",
+                          "Effect":  "Allow",
+                          "Action":  "sts:AssumeRole",
+                          "Resource":  "arn:aws:iam::__ARCHIVE_ACCOUNT_ID__:role/Project05-CentralizedLoggingRole"
+                      },
+                      {
+                          "Sid":  "ManageProject05ConfigRecorderRole",
+                          "Effect":  "Allow",
+                          "Action":  [
+                                         "iam:CreateRole",
+                                         "iam:DeleteRole",
+                                         "iam:GetRole",
+                                         "iam:TagRole",
+                                         "iam:UntagRole",
+                                         "iam:UpdateAssumeRolePolicy",
+                                         "iam:PutRolePolicy",
+                                         "iam:GetRolePolicy",
+                                         "iam:DeleteRolePolicy",
+                                         "iam:ListRolePolicies",
+                                         "iam:ListAttachedRolePolicies"
+                                     ],
+                          "Resource":  "arn:aws:iam::__SOURCE_ACCOUNT_ID__:role/Project05-ConfigRecorderRole"
+                      },
+                      {
+                          "Sid":  "AttachApprovedAWSConfigManagedPolicy",
+                          "Effect":  "Allow",
+                          "Action":  [
+                                         "iam:AttachRolePolicy",
+                                         "iam:DetachRolePolicy"
+                                     ],
+                          "Resource":  "arn:aws:iam::__SOURCE_ACCOUNT_ID__:role/Project05-ConfigRecorderRole",
+                          "Condition":  {
+                                            "ArnEquals":  {
+                                                              "iam:PolicyARN":  "arn:aws:iam::aws:policy/service-role/AWS_ConfigRole"
+                                                          }
+                                        }
+                      },
+                      {
+                          "Sid":  "PassConfigRecorderRoleToAWSConfig",
+                          "Effect":  "Allow",
+                          "Action":  "iam:PassRole",
+                          "Resource":  "arn:aws:iam::__SOURCE_ACCOUNT_ID__:role/Project05-ConfigRecorderRole",
+                          "Condition":  {
+                                            "StringEquals":  {
+                                                                 "iam:PassedToService":  "config.amazonaws.com"
+                                                             }
+                                        }
+                      },
+                      {
+                          "Sid":  "PassReplicationRoleToS3",
+                          "Effect":  "Allow",
+                          "Action":  "iam:PassRole",
+                          "Resource":  "arn:aws:iam::__SOURCE_ACCOUNT_ID__:role/Project05-S3ReplicationRole",
+                          "Condition":  {
+                                            "StringEquals":  {
+                                                                 "iam:PassedToService":  "s3.amazonaws.com"
+                                                             }
+                                        }
+                      },
+                      {
+                          "Sid":  "ManageProject05ConfigStagingBucket",
+                          "Effect":  "Allow",
+                          "Action":  [
+                                         "s3:CreateBucket",
+                                         "s3:GetBucketAcl",
+                                         "s3:GetBucketLocation",
+                                         "s3:ListBucket",
+                                         "s3:GetBucketTagging",
+                                         "s3:PutBucketTagging",
+                                         "s3:GetBucketPolicy",
+                                         "s3:PutBucketPolicy",
+                                         "s3:GetBucketPublicAccessBlock",
+                                         "s3:PutBucketPublicAccessBlock",
+                                         "s3:GetBucketOwnershipControls",
+                                         "s3:PutBucketOwnershipControls",
+                                         "s3:GetBucketVersioning",
+                                         "s3:PutBucketVersioning",
+                                         "s3:GetEncryptionConfiguration",
+                                         "s3:PutEncryptionConfiguration"
+                                     ],
+                          "Resource":  "arn:aws:s3:::__CONFIG_STAGING_BUCKET_NAME__"
+                      },
+                      {
+                          "Sid":  "ManageProject05ConfigStagingReplication",
+                          "Effect":  "Allow",
+                          "Action":  [
+                                         "s3:GetReplicationConfiguration",
+                                         "s3:PutReplicationConfiguration"
+                                     ],
+                          "Resource":  "arn:aws:s3:::__CONFIG_STAGING_BUCKET_NAME__"
+                      },
+                      {
+                          "Sid":  "CreateProject05ConfigStagingKMSKey",
+                          "Effect":  "Allow",
+                          "Action":  "kms:CreateKey",
+                          "Resource":  "*",
+                          "Condition":  {
+                                            "StringEquals":  {
+                                                                 "aws:RequestTag/ProjectID":  "05-Centralized-Logging"
+                                                             }
+                                        }
+                      },
+                      {
+                          "Sid":  "ManageProject05ConfigStagingKMSKey",
+                          "Effect":  "Allow",
+                          "Action":  [
+                                         "kms:DescribeKey",
+                                         "kms:GetKeyPolicy",
+                                         "kms:PutKeyPolicy",
+                                         "kms:EnableKeyRotation",
+                                         "kms:GetKeyRotationStatus",
+                                         "kms:TagResource",
+                                         "kms:UntagResource",
+                                         "kms:ListResourceTags"
+                                     ],
+                          "Resource":  "arn:aws:kms:__AWS_REGION__:__SOURCE_ACCOUNT_ID__:key/*"
+                      },
+                      {
+                          "Sid":  "ManageProject05ConfigStagingKMSAlias",
+                          "Effect":  "Allow",
+                          "Action":  [
+                                         "kms:CreateAlias",
+                                         "kms:UpdateAlias"
+                                     ],
+                          "Resource":  [
+                                           "arn:aws:kms:__AWS_REGION__:__SOURCE_ACCOUNT_ID__:key/*",
+                                           "arn:aws:kms:__AWS_REGION__:__SOURCE_ACCOUNT_ID__:alias/project05-config-staging"
+                                       ]
+                      },
+                      {
+                          "Sid":  "ListKMSAliasesForProject05",
+                          "Effect":  "Allow",
+                          "Action":  "kms:ListAliases",
+                          "Resource":  "*"
+                      },
+                      {
+                          "Sid":  "ManageProject05ConfigurationRecorderAndDelivery",
+                          "Effect":  "Allow",
+                          "Action":  [
+                                         "config:PutConfigurationRecorder",
+                                         "config:DeleteConfigurationRecorder",
+                                         "config:DescribeConfigurationRecorders",
+                                         "config:DescribeConfigurationRecorderStatus",
+                                         "config:PutDeliveryChannel",
+                                         "config:DeleteDeliveryChannel",
+                                         "config:DescribeDeliveryChannels",
+                                         "config:StartConfigurationRecorder",
+                                         "config:StopConfigurationRecorder"
+                                     ],
+                          "Resource":  "*"
+                      },
+                      {
+                          "Sid":  "ManageProject05S3ReplicationRole",
+                          "Effect":  "Allow",
+                          "Action":  [
+                                         "iam:CreateRole",
+                                         "iam:DeleteRole",
+                                         "iam:GetRole",
+                                         "iam:TagRole",
+                                         "iam:UntagRole",
+                                         "iam:UpdateAssumeRolePolicy",
+                                         "iam:PutRolePolicy",
+                                         "iam:GetRolePolicy",
+                                         "iam:DeleteRolePolicy",
+                                         "iam:ListRolePolicies",
+                                         "iam:ListAttachedRolePolicies"
+                                     ],
+                          "Resource":  "arn:aws:iam::__SOURCE_ACCOUNT_ID__:role/Project05-S3ReplicationRole"
+                      }
+                  ]
 }

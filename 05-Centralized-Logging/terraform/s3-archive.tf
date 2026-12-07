@@ -17,6 +17,7 @@ resource "aws_s3_bucket" "archive" {
   tags = {
     Name        = "centralized-security-log-archive"
     DataPurpose = "CentralizedSecurityLogs"
+    ProjectID   = "05-Centralized-Logging"
   }
 }
 

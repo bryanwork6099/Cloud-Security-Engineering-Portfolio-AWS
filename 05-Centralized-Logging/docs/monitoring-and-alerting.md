@@ -2,19 +2,17 @@
 
 ## 1. Purpose
 
-This document defines the monitoring and alerting strategy for Project 05 — Secure Logging and Centralized Visibility.
+This document describes the monitoring and alerting architecture for Project 05 — Secure Logging and Centralized Visibility.
 
 The objective is to detect failures in centralized log collection, suspicious access to archived logs, and security-relevant changes to logging infrastructure.
 
-The design uses Amazon CloudWatch, AWS CloudTrail, Amazon S3, AWS Config, and Amazon SNS.
+The monitoring architecture uses Amazon CloudWatch, AWS CloudTrail, Amazon S3, AWS Config, and Amazon SNS to provide operational visibility and security event notifications.
 
-**Implementation status:** Monitoring architecture and requirements are documented. Project 05 CloudWatch alarms, metric filters, and alert delivery have not yet been deployed.
-
----
+Monitoring covers both service health and security activity across the source and archive accounts.
 
 ## 2. Monitoring Objectives
 
-The monitoring strategy aims to:
+The monitoring strategy provides the following capabilities:
 
 1. Detect failures in log delivery.
 2. Detect unauthorized access attempts against the archive.
@@ -25,13 +23,9 @@ The monitoring strategy aims to:
 7. Notify the responsible security operator when important events occur.
 8. Preserve monitoring evidence for investigation.
 
-Monitoring must cover both service health and security activity.
-
----
-
 ## 3. Monitoring Architecture
 
-The planned monitoring flow is:
+The monitoring architecture centralizes operational and security events through CloudWatch, with Amazon SNS providing alert notifications.
 
 ```mermaid
 flowchart TD
@@ -45,35 +39,31 @@ flowchart TD
     H --> I[Security Operator]
 ```
 
-The architecture is intended to centralize operational and security alerts.
+CloudTrail records account activity and security-relevant API operations. S3 archive activity and AWS Config events provide additional visibility into data access, configuration changes, and resource state.
 
-CloudWatch metrics and alarms will be configured after the archive and source-side logging infrastructure are operational.
-
----
+CloudWatch processes relevant log events and service metrics. Metric filters and alarms identify conditions requiring investigation. SNS distributes notifications to the designated security operator.
 
 ## 4. CloudWatch Monitoring
 
-Amazon CloudWatch provides metrics, logs, alarms, and operational visibility.
+Amazon CloudWatch provides centralized metrics, logs, alarms, and operational visibility.
 
-The project will use CloudWatch to monitor important logging and archive events.
-
-### 4.1 Planned Monitoring Areas
+The monitoring architecture covers the following areas:
 
 | Monitoring area | Objective |
 |---|---|
-| CloudTrail | Detect trail configuration and delivery issues |
+| CloudTrail | Detect trail configuration changes and delivery issues |
 | S3 archive | Detect access and deletion-related activity |
 | AWS Config | Monitor recorder and delivery-channel health |
-| VPC Flow Logs | Monitor delivery and traffic visibility |
+| VPC Flow Logs | Monitor delivery and network traffic visibility |
 | IAM | Detect changes to security-sensitive roles and policies |
 | KMS | Monitor key administration and usage events |
-| SNS | Verify alert delivery |
+| SNS | Provide alert delivery and notification visibility |
 
-### 4.2 CloudTrail Management Events
+### 4.1 CloudTrail Management Events
 
-CloudTrail management events are important for monitoring changes to the logging environment.
+CloudTrail management events provide visibility into changes affecting the logging environment.
 
-Examples include:
+Important operations include:
 
 - Changes to CloudTrail trails.
 - Changes to S3 bucket policies.
@@ -84,55 +74,51 @@ Examples include:
 - Changes to AWS Config recorders.
 - Changes to VPC Flow Logs.
 
-These events will support security monitoring and investigation.
+These events support security monitoring, configuration auditing, and incident investigation.
 
----
+## 5. Security Metrics
 
-## 5. Planned Security Metrics
-
-The following metrics are proposed for Project 05.
+The monitoring architecture uses security and operational metrics to identify important events.
 
 | Metric | Purpose |
 |---|---|
-| LogDeliveryFailures | Identify failed log delivery |
-| UnauthorizedArchiveAccess | Identify denied archive access |
-| ArchiveDeletionAttempts | Identify attempts to delete archived evidence |
-| ObjectLockConfigurationChanges | Identify retention configuration changes |
-| KMSKeyAdministrationChanges | Identify sensitive KMS changes |
-| CloudTrailConfigurationChanges | Identify trail configuration changes |
-| ConfigRecorderFailures | Identify AWS Config recording problems |
+| `LogDeliveryFailures` | Identify failed log delivery |
+| `UnauthorizedArchiveAccess` | Identify denied archive access |
+| `ArchiveDeletionAttempts` | Identify attempts to delete archived evidence |
+| `ObjectLockConfigurationChanges` | Identify retention configuration changes |
+| `KMSKeyAdministrationChanges` | Identify sensitive KMS changes |
+| `CloudTrailConfigurationChanges` | Identify trail configuration changes |
+| `ConfigRecorderFailures` | Identify AWS Config recording problems |
 
-Metrics may be generated through CloudWatch metric filters, service metrics, or event-driven processing, depending on the event source.
+Metrics can be generated through CloudWatch metric filters, service metrics, or event-driven processing, depending on the event source.
 
-Metric names are proposed project names, not confirmation of existing AWS metrics.
-
----
+These names represent the Project 05 monitoring metric definitions rather than universal AWS-managed metric names.
 
 ## 6. CloudWatch Alarms
 
-CloudWatch alarms will monitor selected security and operational metrics.
+CloudWatch alarms monitor selected security and operational metrics and identify conditions requiring investigation.
 
-### 6.1 Planned Alarm Inventory
+### 6.1 Alarm Inventory
 
 | Alarm | Detection objective | Severity |
 |---|---|---|
-| Project05-LogDeliveryFailures | Detect log delivery failures | High |
-| Project05-UnauthorizedArchiveAccess | Detect unauthorized archive access | High |
-| Project05-ArchiveDeletionAttempts | Detect deletion attempts | Critical |
-| Project05-ObjectLockChanges | Detect changes to Object Lock configuration | Critical |
-| Project05-KMSKeyChanges | Detect sensitive KMS key changes | High |
-| Project05-CloudTrailChanges | Detect CloudTrail configuration changes | High |
-| Project05-ConfigRecorderFailures | Detect AWS Config recorder failures | Medium |
+| `Project05-LogDeliveryFailures` | Detect log delivery failures | High |
+| `Project05-UnauthorizedArchiveAccess` | Detect unauthorized archive access | High |
+| `Project05-ArchiveDeletionAttempts` | Detect deletion attempts | Critical |
+| `Project05-ObjectLockChanges` | Detect changes to Object Lock configuration | Critical |
+| `Project05-KMSKeyChanges` | Detect sensitive KMS key changes | High |
+| `Project05-CloudTrailChanges` | Detect CloudTrail configuration changes | High |
+| `Project05-ConfigRecorderFailures` | Detect AWS Config recorder failures | Medium |
 
-Alarm thresholds must be selected after observing normal service behavior.
+Alarm thresholds are selected according to the nature of each event and expected service behavior.
 
-For event-based security metrics, a threshold of one occurrence may be appropriate for high-risk administrative actions.
+For event-based security metrics, a threshold of one occurrence is appropriate for high-risk administrative actions where immediate investigation is required.
 
-For operational delivery metrics, thresholds should account for expected service behavior and avoid unnecessary notifications.
+Operational delivery metrics use evaluation periods and thresholds that account for normal service behavior and reduce unnecessary notifications.
 
-### 6.2 Alarm Configuration Considerations
+### 6.2 Alarm Configuration
 
-Each alarm should define:
+Each alarm defines:
 
 - Metric namespace.
 - Metric name.
@@ -145,51 +131,51 @@ Each alarm should define:
 - Alarm actions.
 - Description and severity.
 
-Alarm configuration must be tested using controlled events.
-
----
+Alarm actions connect relevant CloudWatch alarms to the designated SNS notification topic.
 
 ## 7. Event-Based Detection
 
-Some security events are better detected through CloudTrail event monitoring than through periodic metric polling.
+Some security events are best detected through CloudTrail event monitoring rather than periodic metric polling.
 
-The project should consider event-driven detection for sensitive administrative operations.
+Event-based detection provides visibility into sensitive administrative operations and changes to protected resources.
 
 ### 7.1 S3 Archive Events
 
-Monitor relevant S3 operations, including:
+The monitoring architecture covers relevant S3 operations, including:
 
-- DeleteObject.
-- DeleteObjects.
-- PutBucketPolicy.
-- PutBucketEncryption.
-- PutBucketVersioning.
-- PutBucketObjectLockConfiguration.
-- PutObjectRetention.
-- PutObjectLegalHold.
+- `DeleteObject`
+- `DeleteObjects`
+- `PutBucketPolicy`
+- `PutBucketEncryption`
+- `PutBucketVersioning`
+- `PutBucketObjectLockConfiguration`
+- `PutObjectRetention`
+- `PutObjectLegalHold`
 
-These events can indicate attempts to alter archive configuration or archived evidence.
+These operations can indicate attempts to modify archive configuration, change retention controls, or delete stored evidence.
 
-Object-level S3 data events must be enabled in CloudTrail if object-level API activity needs to be recorded.
+S3 object-level data events must be enabled in CloudTrail when object-level API activity needs to be recorded.
 
-Management event logging alone does not provide complete object-level access visibility.
+CloudTrail management event logging alone does not provide complete object-level access visibility.
 
 ### 7.2 KMS Events
 
-Monitor security-sensitive KMS operations, including:
+Security-sensitive KMS operations include:
 
-- DisableKey.
-- ScheduleKeyDeletion.
-- PutKeyPolicy.
-- DisableKeyRotation.
-- CreateGrant.
-- RevokeGrant.
+- `DisableKey`
+- `ScheduleKeyDeletion`
+- `PutKeyPolicy`
+- `DisableKeyRotation`
+- `CreateGrant`
+- `RevokeGrant`
 
 These events can affect the availability and confidentiality of archived logs.
 
+Monitoring these operations helps identify unauthorized key administration and changes to encryption controls.
+
 ### 7.3 IAM Events
 
-Monitor changes involving:
+IAM monitoring covers changes involving:
 
 - Archive deployment role.
 - Archive reader role.
@@ -198,17 +184,15 @@ Monitor changes involving:
 - Role trust policies.
 - Attached and inline permissions.
 
-Unexpected permission expansion should be investigated.
-
----
+Unexpected permission expansion, trust-policy modifications, and changes to sensitive role permissions require investigation.
 
 ## 8. AWS Config Monitoring
 
-AWS Config is intended to provide configuration history and compliance visibility.
+AWS Config provides resource configuration history and compliance visibility.
 
-The planned recorder will monitor supported resource types in the source account.
+The monitoring architecture uses AWS Config to record supported resource types in the source account.
 
-### Monitoring Objectives
+Monitoring objectives include:
 
 - Detect changes to relevant AWS resources.
 - Maintain resource configuration history.
@@ -216,54 +200,46 @@ The planned recorder will monitor supported resource types in the source account
 - Identify configuration drift.
 - Provide evidence of infrastructure changes.
 
-The recorder and delivery channel are not deployed yet.
+Recorder health and delivery-channel status are important operational indicators.
 
-The project must verify recorder status and delivery health after deployment.
-
----
+AWS Config delivery is monitored alongside the source staging bucket and the S3 replication path to the archive account.
 
 ## 9. S3 Archive Monitoring
 
-The archive bucket is a high-value security resource.
-
-Monitoring should cover both data access and configuration changes.
-
-### Important Events
+The archive bucket is a high-value security resource. Monitoring covers both object-level activity and bucket configuration changes.
 
 | Event | Security significance |
 |---|---|
-| GetObject | Archive data access |
-| PutObject | New archive data delivery |
-| DeleteObject | Potential evidence deletion |
-| PutBucketPolicy | Access-control modification |
-| PutBucketEncryption | Encryption configuration modification |
-| PutBucketVersioning | Versioning configuration modification |
-| PutBucketObjectLockConfiguration | Retention configuration modification |
-| PutObjectRetention | Object retention modification |
+| `GetObject` | Archive data access |
+| `PutObject` | New archive data delivery |
+| `DeleteObject` | Potential evidence deletion |
+| `PutBucketPolicy` | Access-control modification |
+| `PutBucketEncryption` | Encryption configuration modification |
+| `PutBucketVersioning` | Versioning configuration modification |
+| `PutBucketObjectLockConfiguration` | Retention configuration modification |
+| `PutObjectRetention` | Object retention modification |
 
-S3 object-level data events can incur additional CloudTrail charges. Enable only the required event coverage and evaluate cost before deployment.
+S3 object-level data events provide visibility into object access and modification operations.
 
----
+These events can incur additional CloudTrail charges. Event selectors should be scoped to the required archive resources and operations to balance security visibility and cost.
 
 ## 10. Amazon SNS Notifications
 
-Amazon SNS will provide alert delivery to the designated security operator.
+Amazon SNS provides alert delivery to the designated security operator.
 
-### Planned Notification Flow
+### 10.1 Notification Flow
 
 1. CloudWatch detects an alarm condition.
-2. The alarm transitions to ALARM.
+2. The alarm transitions to `ALARM`.
 3. CloudWatch publishes a notification to an SNS topic.
 4. SNS sends the notification to the subscribed endpoint.
-5. The security operator reviews the event.
-
-The SNS topic and subscription must be configured after the monitoring infrastructure is deployed.
+5. The security operator reviews and investigates the event.
 
 Email subscriptions require confirmation before notifications can be delivered.
 
-### Notification Content
+### 10.2 Notification Content
 
-Notifications should include:
+Notifications include relevant information such as:
 
 - Project identifier.
 - Alarm name.
@@ -274,13 +250,13 @@ Notifications should include:
 - Recommended initial response.
 - Relevant CloudWatch dashboard or log group reference.
 
-Do not include credentials, access keys, or sensitive log contents in notification messages.
+Credentials, access keys, and sensitive log contents must not be included in notification messages.
 
----
+SNS topic publishing and subscription management are restricted to authorized principals.
 
 ## 11. Operational Response
 
-When an alarm triggers, the operator should:
+When an alarm triggers, the security operator follows this response procedure:
 
 1. Identify the alarm and severity.
 2. Review the related CloudWatch metric.
@@ -291,34 +267,31 @@ When an alarm triggers, the operator should:
 7. Escalate confirmed suspicious activity.
 8. Record the investigation and resolution.
 
-For potential archive compromise, prioritize preservation of existing evidence and review of IAM and KMS changes.
+For potential archive compromise, priority is given to preserving existing evidence and reviewing related IAM and KMS changes.
 
-Do not immediately delete or modify suspicious resources before collecting the evidence needed for investigation.
+Suspicious resources should not be immediately deleted or modified before the evidence needed for investigation has been collected.
 
----
+## 12. Monitoring Validation Procedures
 
-## 12. Monitoring Validation Plan
+The following AWS CLI procedures provide operational visibility into monitoring resources and support validation.
 
-After deployment, perform controlled tests.
-
-### Test 1 — Alarm State
-
-Inspect alarm status:
+### 12.1 CloudWatch Alarm Inventory
 
 ```powershell
 aws cloudwatch describe-alarms `
     --region ap-southeast-1
 ```
 
-Expected result:
+Verify that:
 
 - Project 05 alarms are visible.
-- Metric and threshold configurations match the design.
+- Metric and threshold configurations match the monitoring design.
 - Alarm actions reference the intended SNS topic.
+- Alarm states and missing-data settings are appropriate.
 
-### Test 2 — SNS Topic
+### 12.2 SNS Topic and Subscription Inventory
 
-List topics:
+List SNS topics:
 
 ```powershell
 aws sns list-topics `
@@ -332,54 +305,54 @@ aws sns list-subscriptions `
     --region ap-southeast-1
 ```
 
-Expected result:
+Verify that:
 
-- The intended topic exists.
-- The authorized subscription is confirmed.
+- The intended notification topic is present.
+- Authorized subscriptions are confirmed.
 - No unintended recipients are configured.
 
-### Test 3 — Metric Filters
-
-Inspect CloudWatch metric filters:
+### 12.3 CloudWatch Metric Filter Inventory
 
 ```powershell
 aws logs describe-metric-filters `
     --region ap-southeast-1
 ```
 
-Expected result:
+Verify that:
 
-- Required filters exist.
+- Required metric filters are present.
 - Filter patterns match the intended event sources.
 - Metric namespaces and names are correct.
+- Metric transformations use the expected values and dimensions.
 
-### Test 4 — Controlled Security Event
+### 12.4 Controlled Security Event
 
-Generate a controlled event using a dedicated test identity and disposable test resource.
+Generate a controlled event using a dedicated test identity and a disposable test resource.
 
-Expected result:
+Verify that:
 
 - The event is recorded.
-- The metric is generated.
-- The relevant alarm transitions as expected.
-- SNS delivers the notification.
+- The expected metric is generated.
+- The relevant alarm transitions as configured.
+- SNS delivers the notification to the authorized endpoint.
 
-Do not perform destructive testing against protected archive evidence.
+Destructive testing must not be performed against protected archive evidence.
 
-### Test 5 — Delivery Health
+### 12.5 Log Delivery Health
 
-After CloudTrail and AWS Config deployment, inspect their service status and delivery information.
+Inspect CloudTrail and AWS Config service status and delivery information.
 
-Expected result:
+Verify that:
 
-- CloudTrail is logging.
-- AWS Config recorder is recording.
-- Delivery failures are investigated.
-- Expected log objects appear in the archive.
-
----
+- CloudTrail logging is enabled.
+- AWS Config recording is active.
+- Delivery errors are identified and investigated.
+- Expected log objects appear in the appropriate storage locations.
+- AWS Config objects are replicated to the archive destination.
 
 ## 13. Monitoring Security Considerations
+
+The monitoring environment follows these security principles:
 
 - Restrict CloudWatch alarm modification permissions.
 - Restrict SNS topic publishing and subscription management.
@@ -390,19 +363,21 @@ Expected result:
 - Keep security monitoring permissions separate from archive reader permissions.
 - Review alarm thresholds to reduce false positives.
 - Preserve investigation records outside the resource under investigation where practical.
+- Monitor changes to IAM trust policies and KMS key policies.
+- Protect monitoring configuration from unauthorized modification.
 
----
+## 14. Security Outcomes
 
-## 14. Completion Criteria
+| Security area | Outcome |
+|---|---|
+| Log delivery monitoring | Identifies interruptions in centralized log collection |
+| Archive access monitoring | Provides visibility into access attempts against protected logs |
+| Retention monitoring | Detects changes to Object Lock and object retention settings |
+| KMS monitoring | Identifies sensitive key administration operations |
+| IAM monitoring | Detects changes to security-sensitive roles and permissions |
+| CloudTrail monitoring | Provides visibility into account and logging configuration changes |
+| AWS Config monitoring | Supports resource configuration history and drift detection |
+| Alert notification | Delivers important security events to the responsible operator |
+| Incident response | Provides an investigation workflow for reviewing and preserving evidence |
 
-Monitoring and alerting will be considered validated after:
-
-- Required log sources are operational.
-- CloudWatch monitoring resources are deployed.
-- Security metrics are generated correctly.
-- Required alarms are configured.
-- SNS notification delivery is confirmed.
-- Controlled test events trigger expected alarms.
-- Unauthorized archive access attempts are detectable.
-- Sensitive configuration changes are monitored.
-- CLI evidence and screenshots are collected.
+The monitoring and alerting architecture strengthens centralized logging by providing visibility into service health, administrative activity, archive access, and security-relevant configuration changes.

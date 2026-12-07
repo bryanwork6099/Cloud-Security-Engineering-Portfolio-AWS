@@ -59,3 +59,22 @@ Thumbs.db
 
 # Cloud Security Audit - private raw assessment reports
 04-Cloud-Security-Audit/reports/
+
+# Project 05 - local sanitization backups and generated IAM policies
+05-Centralized-Logging/iam/.sanitization-backups/
+05-Centralized-Logging/iam/.generated/
+05-Centralized-Logging/iam/*.backup-before-sanitization
+05-Centralized-Logging/terraform/*.backup-before-sanitization
+
+# Project 05 - raw discovery and audit reports (keep sanitized evidence)
+05-Centralized-Logging/evidence/cli/run-*/
+05-Centralized-Logging/evidence/cli/aws-environment-discovery.txt
+05-Centralized-Logging/evidence/cli/source-resource-inventory-*.txt
+!05-Centralized-Logging/evidence/cli/source-resource-inventory-*-SANITIZED.txt
+05-Centralized-Logging/evidence/cli/sensitive-data-audit.txt
+05-Centralized-Logging/evidence/cli/sanitized-content-preview.txt
+05-Centralized-Logging/evidence/cli/terraform-iam-review.txt
+05-Centralized-Logging/evidence/cli/cloudtrail-all-regions.txt
+
+# Local backup of portfolio ignore configuration
+.gitignore.backup-before-project05-sanitization

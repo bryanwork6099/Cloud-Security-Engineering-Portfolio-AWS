@@ -5,7 +5,7 @@
       "Sid": "AssumeProject05ArchiveReaderRole",
       "Effect": "Allow",
       "Action": "sts:AssumeRole",
-      "Resource": "arn:aws:iam::666102402326:role/Project05-LogArchiveReadRole"
+      "Resource": "arn:aws:iam::__ARCHIVE_ACCOUNT_ID__:role/Project05-LogArchiveReadRole"
     }
   ]
 }

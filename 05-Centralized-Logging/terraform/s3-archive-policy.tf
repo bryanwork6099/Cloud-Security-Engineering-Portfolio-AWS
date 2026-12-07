@@ -7,7 +7,6 @@ resource "aws_s3_bucket_policy" "archive" {
     Version = "2012-10-17"
 
     Statement = [
-      # CloudTrail: validate the archive bucket.
       {
         Sid    = "AllowCloudTrailBucketAclCheck"
         Effect = "Allow"
@@ -25,8 +24,6 @@ resource "aws_s3_bucket_policy" "archive" {
           }
         }
       },
-
-      # CloudTrail: allow management-account trail delivery.
       {
         Sid    = "AllowCloudTrailManagementAccountDelivery"
         Effect = "Allow"
@@ -35,8 +32,7 @@ resource "aws_s3_bucket_policy" "archive" {
           Service = "cloudtrail.amazonaws.com"
         }
 
-        Action = "s3:PutObject"
-
+        Action   = "s3:PutObject"
         Resource = "${aws_s3_bucket.archive.arn}/AWSLogs/${var.source_account_id}/*"
 
         Condition = {
@@ -46,8 +42,6 @@ resource "aws_s3_bucket_policy" "archive" {
           }
         }
       },
-
-      # CloudTrail: allow organization-wide log delivery.
       {
         Sid    = "AllowCloudTrailOrganizationDelivery"
         Effect = "Allow"
@@ -56,8 +50,7 @@ resource "aws_s3_bucket_policy" "archive" {
           Service = "cloudtrail.amazonaws.com"
         }
 
-        Action = "s3:PutObject"
-
+        Action   = "s3:PutObject"
         Resource = "${aws_s3_bucket.archive.arn}/AWSLogs/${var.organization_id}/*"
 
         Condition = {
@@ -67,8 +60,6 @@ resource "aws_s3_bucket_policy" "archive" {
           }
         }
       },
-
-      # VPC Flow Logs: write log objects for the source account.
       {
         Sid    = "AllowVPCFlowLogsDelivery"
         Effect = "Allow"
@@ -91,8 +82,6 @@ resource "aws_s3_bucket_policy" "archive" {
           }
         }
       },
-
-      # VPC Flow Logs: bucket ACL validation.
       {
         Sid    = "AllowVPCFlowLogsBucketAclCheck"
         Effect = "Allow"
@@ -114,91 +103,21 @@ resource "aws_s3_bucket_policy" "archive" {
           }
         }
       },
-
-      # AWS Config recorder role: cross-account bucket existence check.
       {
-        Sid    = "AllowConfigRecorderRoleBucketList"
+        Sid    = "AllowConfigReplicationRole"
         Effect = "Allow"
 
         Principal = {
-          AWS = "arn:aws:iam::${var.source_account_id}:role/${var.config_recorder_role_name}"
+          AWS = aws_iam_role.config_replication.arn
         }
 
-        Action   = "s3:ListBucket"
-        Resource = aws_s3_bucket.archive.arn
-      },
-      # AWS Config: bucket ACL validation.
-      {
-        Sid    = "AllowAWSConfigBucketAclCheck"
-        Effect = "Allow"
-
-        Principal = {
-          Service = "config.amazonaws.com"
-        }
-
-        Action   = "s3:GetBucketAcl"
-        Resource = aws_s3_bucket.archive.arn
-
-        Condition = {
-          StringEquals = {
-            "aws:SourceAccount" = var.source_account_id
-          }
-
-          ArnLike = {
-            "aws:SourceArn" = "arn:aws:config:${var.aws_region}:${var.source_account_id}:"
-          }
-        }
-      },
-
-      # AWS Config: bucket existence/location validation.
-      {
-        Sid    = "AllowAWSConfigBucketList"
-        Effect = "Allow"
-
-        Principal = {
-          Service = "config.amazonaws.com"
-        }
-
-        Action   = "s3:ListBucket"
-        Resource = aws_s3_bucket.archive.arn
-
-        Condition = {
-          StringEquals = {
-            "aws:SourceAccount" = var.source_account_id
-          }
-
-          ArnLike = {
-            "aws:SourceArn" = "arn:aws:config:${var.aws_region}:${var.source_account_id}:"
-          }
-        }
-      },
-
-      # AWS Config: write configuration history and snapshots.
-      {
-        Sid    = "AllowAWSConfigDelivery"
-        Effect = "Allow"
-
-        Principal = {
-          Service = "config.amazonaws.com"
-        }
-
-        Action = "s3:PutObject"
+        Action = [
+          "s3:ReplicateObject",
+          "s3:ReplicateTags"
+        ]
 
         Resource = "${aws_s3_bucket.archive.arn}/AWSLogs/${var.source_account_id}/Config/*"
-
-        Condition = {
-          StringEquals = {
-            "aws:SourceAccount" = var.source_account_id
-            "s3:x-amz-acl"      = "bucket-owner-full-control"
-          }
-
-          ArnLike = {
-            "aws:SourceArn" = "arn:aws:config:${var.aws_region}:${var.source_account_id}:"
-          }
-        }
       },
-
-      # Prevent all non-TLS access to the archive bucket.
       {
         Sid       = "DenyInsecureTransport"
         Effect    = "Deny"

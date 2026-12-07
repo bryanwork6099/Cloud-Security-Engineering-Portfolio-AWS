@@ -5,7 +5,7 @@
                           "Effect":  "Allow",
                           "Sid":  "TrustProject05DeploymentOperator",
                           "Principal":  {
-                                            "AWS":  "arn:aws:iam::366554472163:role/Project05-DeploymentOperatorRole"
+                                            "AWS":  "arn:aws:iam::__SOURCE_ACCOUNT_ID__:role/Project05-DeploymentOperatorRole"
                                         },
                           "Condition":  {
                                             "StringEquals":  {

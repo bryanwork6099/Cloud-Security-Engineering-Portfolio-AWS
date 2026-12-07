@@ -13,24 +13,30 @@ resource "aws_kms_key" "archive" {
       {
         Sid    = "EnableArchiveAccountKeyAdministration"
         Effect = "Allow"
+
         Principal = {
           AWS = "arn:aws:iam::${var.archive_account_id}:root"
         }
+
         Action   = "kms:*"
         Resource = "*"
       },
       {
         Sid    = "AllowCloudTrailEncryptOrganizationLogs"
         Effect = "Allow"
+
         Principal = {
           Service = "cloudtrail.amazonaws.com"
         }
+
         Action   = "kms:GenerateDataKey*"
         Resource = "*"
+
         Condition = {
           StringEquals = {
             "aws:SourceArn" = "arn:aws:cloudtrail:${var.aws_region}:${var.source_account_id}:trail/project05-organization-trail"
           }
+
           StringLike = {
             "kms:EncryptionContext:aws:cloudtrail:arn" = [
               "arn:aws:cloudtrail:*:${var.source_account_id}:trail/*",
@@ -42,20 +48,25 @@ resource "aws_kms_key" "archive" {
       {
         Sid    = "AllowCloudTrailDecryptOrganizationLogs"
         Effect = "Allow"
+
         Principal = {
           Service = "cloudtrail.amazonaws.com"
         }
+
         Action   = "kms:Decrypt"
         Resource = "*"
       },
       {
         Sid    = "AllowCloudTrailDescribeArchiveKey"
         Effect = "Allow"
+
         Principal = {
           Service = "cloudtrail.amazonaws.com"
         }
+
         Action   = "kms:DescribeKey"
         Resource = "*"
+
         Condition = {
           StringEquals = {
             "aws:SourceArn" = "arn:aws:cloudtrail:${var.aws_region}:${var.source_account_id}:trail/project05-organization-trail"
@@ -65,9 +76,11 @@ resource "aws_kms_key" "archive" {
       {
         Sid    = "AllowVPCFlowLogsDeliveryEncryption"
         Effect = "Allow"
+
         Principal = {
           Service = "delivery.logs.amazonaws.com"
         }
+
         Action = [
           "kms:Encrypt",
           "kms:Decrypt",
@@ -75,11 +88,14 @@ resource "aws_kms_key" "archive" {
           "kms:GenerateDataKey*",
           "kms:DescribeKey"
         ]
+
         Resource = "*"
+
         Condition = {
           StringEquals = {
             "aws:SourceAccount" = var.source_account_id
           }
+
           ArnLike = {
             "aws:SourceArn" = "arn:aws:logs:${var.aws_region}:${var.source_account_id}:*"
           }
@@ -88,31 +104,43 @@ resource "aws_kms_key" "archive" {
       {
         Sid    = "AllowProject05SecurityReaderDecryptThroughS3"
         Effect = "Allow"
+
         Principal = {
-          AWS = "arn:aws:iam::666102402326:role/Project05-LogArchiveReadRole"
+          AWS = "arn:aws:iam::${var.archive_account_id}:role/Project05-LogArchiveReadRole"
         }
+
         Action   = "kms:Decrypt"
         Resource = "*"
+
         Condition = {
           StringEquals = {
-            "kms:ViaService"                   = "s3.ap-southeast-1.amazonaws.com"
-            "kms:EncryptionContext:aws:s3:arn" = "arn:aws:s3:::centralized-security-log-archive-366554472163-666102402326"
+            "kms:ViaService"                   = "s3.${var.aws_region}.amazonaws.com"
+            "kms:EncryptionContext:aws:s3:arn" = aws_s3_bucket.archive.arn
           }
         }
-        }, {
-        Sid    = "AllowAWSConfigDeliveryEncryption"
+      },
+      {
+        Sid    = "AllowConfigReplicationRoleEncryptAndBucketKeyDecrypt"
         Effect = "Allow"
+
         Principal = {
-          Service = "config.amazonaws.com"
+          AWS = aws_iam_role.config_replication.arn
         }
+
         Action = [
-          "kms:Decrypt",
-          "kms:GenerateDataKey"
+          "kms:Encrypt",
+          "kms:Decrypt"
         ]
+
         Resource = "*"
+
         Condition = {
           StringEquals = {
-            "aws:SourceAccount" = var.source_account_id
+            "kms:ViaService" = "s3.${var.aws_region}.amazonaws.com"
+          }
+
+          StringLike = {
+            "kms:EncryptionContext:aws:s3:arn" = aws_s3_bucket.archive.arn
           }
         }
       }
@@ -122,6 +150,7 @@ resource "aws_kms_key" "archive" {
   tags = {
     Name        = "centralized-log-archive-key"
     DataPurpose = "CentralizedSecurityLogs"
+    ProjectID   = "05-Centralized-Logging"
   }
 
   lifecycle {

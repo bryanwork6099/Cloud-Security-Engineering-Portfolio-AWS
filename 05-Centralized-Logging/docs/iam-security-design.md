@@ -2,7 +2,7 @@
 
 ## 1. Purpose
 
-This document describes the Identity and Access Management (IAM) architecture designed for Project 05 — Secure Logging and Centralized Visibility.
+This document describes the Identity and Access Management (IAM) architecture for Project 05 — Secure Logging and Centralized Visibility.
 
 The objective is to establish secure, controlled access between the source AWS account and the centralized log archive account.
 
@@ -17,16 +17,14 @@ The IAM design follows these principles:
 - Restricted resource access.
 - Temporary credentials instead of long-term access keys.
 
-**Implementation status:** IAM policy and trust relationship templates have been prepared locally and validated for JSON syntax. AWS deployment and live permission testing remain deferred pending target-account activation.
-
----
+The architecture separates deployment operations, security investigation, AWS Config recording, and S3 replication into dedicated IAM roles.
 
 ## 2. Account and IAM Architecture
 
 | Account | Account ID | IAM responsibility |
 |---|---|---|
-| Source / Management | `366554472163` | Deployment initiation, security reader initiation, Config recorder role |
-| Target / Log Archive | `666102402326` | Archive administration and restricted archive reading |
+| Source / Management | `<SOURCE_ACCOUNT_ID>` | Deployment initiation, security reader initiation, Config recording, and S3 replication |
+| Target / Log Archive | `<ARCHIVE_ACCOUNT_ID>` | Archive administration and restricted archive reading |
 
 AWS Region: `ap-southeast-1`
 
@@ -35,8 +33,6 @@ The architecture separates source-side role assumption from archive-side permiss
 The source account does not receive unrestricted administrative access to the archive account.
 
 Instead, dedicated cross-account roles are used for specific Project 05 responsibilities.
-
----
 
 ## 3. IAM Role Inventory
 
@@ -47,6 +43,7 @@ Instead, dedicated cross-account roles are used for specific Project 05 responsi
 | `Project05-DeploymentOperatorRole` | Initiates approved deployment operations |
 | `Project05-SecurityReaderRole` | Initiates approved archive reading |
 | `Project05-ConfigRecorderRole` | Provides AWS Config recorder permissions |
+| `Project05-S3ReplicationRole` | Performs authorized cross-account S3 replication |
 
 ### 3.2 Archive Account Roles
 
@@ -55,15 +52,13 @@ Instead, dedicated cross-account roles are used for specific Project 05 responsi
 | `Project05-CentralizedLoggingRole` | Manages approved archive resources |
 | `Project05-LogArchiveReadRole` | Reads approved centralized security logs |
 
-Each role has a separate trust policy and permission policy.
-
----
+Each role has a dedicated trust relationship and permission boundary appropriate to its function.
 
 ## 4. Cross-Account Trust Architecture
 
 ### 4.1 Deployment Trust Relationship
 
-The intended deployment role chain is:
+The deployment role chain is:
 
 ```text
 Authorized IAM User
@@ -80,7 +75,9 @@ Centralized S3 Archive and KMS
 
 The archive deployment role trusts the exact source deployment role:
 
-`arn:aws:iam::366554472163:role/Project05-DeploymentOperatorRole`
+```text
+arn:aws:iam::<SOURCE_ACCOUNT_ID>:role/Project05-DeploymentOperatorRole
+```
 
 The trust policy also requires the dedicated Project 05 deployment ExternalId.
 
@@ -88,7 +85,7 @@ This restricts role assumption to the intended source principal and trust condit
 
 ### 4.2 Reader Trust Relationship
 
-The intended reader role chain is:
+The reader role chain is:
 
 ```text
 Authorized IAM User
@@ -105,7 +102,9 @@ Approved Archive Log Objects
 
 The archive reader role trusts:
 
-`arn:aws:iam::366554472163:role/Project05-SecurityReaderRole`
+```text
+arn:aws:iam::<SOURCE_ACCOUNT_ID>:role/Project05-SecurityReaderRole
+```
 
 A separate reader ExternalId is required.
 
@@ -113,15 +112,27 @@ The reader ExternalId must not be the same as the deployment ExternalId.
 
 ### 4.3 Config Recorder Trust Relationship
 
-The source-side Config recorder role is designed to trust:
+The source-side Config recorder role trusts:
 
-`config.amazonaws.com`
+```text
+config.amazonaws.com
+```
 
 The trust policy includes source account and AWS Config source ARN conditions.
 
-This prevents unrelated AWS accounts or service contexts from assuming the role.
+This restricts role assumption to the intended AWS Config service context.
 
----
+### 4.4 S3 Replication Trust Relationship
+
+The S3 replication role trusts:
+
+```text
+s3.amazonaws.com
+```
+
+The role provides the permissions required for AWS S3 to replicate approved AWS Config objects from the source staging bucket to the centralized archive bucket.
+
+Its permissions are scoped to the source bucket, destination bucket, relevant object prefix, and required KMS keys.
 
 ## 5. ExternalId Security
 
@@ -134,7 +145,7 @@ Project 05 uses two distinct ExternalId values:
 | `Project05-CentralizedLoggingRole` | Deployment role assumption |
 | `Project05-LogArchiveReadRole` | Reader role assumption |
 
-The actual ExternalId values are generated during deployment preparation.
+The actual ExternalId values are supplied through secure deployment configuration.
 
 Security requirements:
 
@@ -143,23 +154,23 @@ Security requirements:
 - Do not commit real values to GitHub.
 - Do not place real values in shared screenshots.
 - Store deployment configuration securely.
-- Replace all example placeholders before creating the roles.
+- Replace example placeholders before creating the roles.
 
 ExternalId is not a password or a replacement for IAM authentication. It is an additional trust-policy condition used to reduce unintended cross-account role assumption.
 
----
-
 ## 6. Deployment Operator Permissions
 
-The source deployment operator role is intended to perform approved Project 05 deployment operations.
+The source deployment operator role performs approved Project 05 deployment operations.
 
-Its local permission template includes:
+Its permission template includes the following access areas.
 
 ### 6.1 Archive Role Assumption
 
 The role can request STS assumption of:
 
-`arn:aws:iam::666102402326:role/Project05-CentralizedLoggingRole`
+```text
+arn:aws:iam::<ARCHIVE_ACCOUNT_ID>:role/Project05-CentralizedLoggingRole
+```
 
 It is not intended to assume unrelated archive account roles.
 
@@ -167,27 +178,29 @@ It is not intended to assume unrelated archive account roles.
 
 The deployment operator permissions are scoped to:
 
-`arn:aws:iam::366554472163:role/Project05-ConfigRecorderRole`
+```text
+arn:aws:iam::<SOURCE_ACCOUNT_ID>:role/Project05-ConfigRecorderRole
+```
 
-The policy template includes the required IAM operations for creating and managing the dedicated Config recorder role and its approved managed policy attachment.
+The policy includes the required IAM operations for creating and managing the dedicated Config recorder role and its approved managed policy attachment.
 
 The approved AWS managed policy is:
 
-`arn:aws:iam::aws:policy/service-role/AWS_ConfigRole`
+```text
+arn:aws:iam::aws:policy/service-role/AWS_ConfigRole
+```
 
 ### 6.3 Permission Boundaries
 
-The deployment operator is not intended to receive unrestricted IAM administration.
+The deployment operator does not receive unrestricted IAM administration.
 
 Its permissions are limited to the specific Project 05 role and approved archive role assumption.
 
-The deployment permissions must be reviewed against the final Terraform resources before deployment.
-
----
+Deployment permissions are reviewed against the Terraform resources and the intended service integrations.
 
 ## 7. Archive Deployment Role Permissions
 
-The archive deployment role is designed to manage the Project 05 archive infrastructure.
+The archive deployment role manages the Project 05 archive infrastructure.
 
 Its permission template covers:
 
@@ -205,37 +218,35 @@ Its permission template covers:
 
 ### 7.1 S3 Resource Scope
 
-The planned archive bucket is:
+The archive bucket is identified as:
 
-`centralized-security-log-archive-366554472163-666102402326`
+```text
+<ARCHIVE_BUCKET_NAME>
+```
 
-The routine bucket management permissions are scoped to this specific bucket ARN wherever the relevant IAM actions support resource-level permissions.
+Routine bucket management permissions are scoped to this specific bucket ARN wherever the relevant IAM actions support resource-level permissions.
 
 ### 7.2 KMS Resource Scope
 
 The KMS policy template scopes management operations to the Project 05 archive account and region.
 
-The KMS key creation operation currently requires resource-level wildcard scope because the key ARN does not exist before creation.
+The KMS key creation operation requires resource-level wildcard scope because the key ARN does not exist before creation.
 
-This permission should be reviewed and hardened using supported request-tag or other applicable IAM conditions before production deployment.
+Where supported, request-tag and other applicable IAM conditions should be used to constrain key creation.
 
 ### 7.3 Destructive Operations
 
-The current archive permission template does not grant routine S3 bucket deletion or KMS key deletion scheduling.
+The routine archive permission template does not grant S3 bucket deletion or KMS key deletion scheduling.
 
 Terraform also uses lifecycle protection for the archive bucket and KMS key.
 
 These controls reduce the risk of accidental destruction of centralized security evidence.
 
----
-
 ## 8. Archive Reader Permissions
 
-The archive reader role is designed for security investigation and log retrieval.
+The archive reader role supports security investigation and log retrieval.
 
-It is not intended to administer the archive.
-
-Its permissions include:
+It does not administer the archive.
 
 ### 8.1 S3 List Access
 
@@ -281,37 +292,91 @@ The archive reader must not receive permissions to:
 - Schedule KMS key deletion.
 - Administer archive infrastructure.
 
----
-
 ## 9. AWS Config Recorder Role
 
 The source account Terraform configuration defines:
 
-`Project05-ConfigRecorderRole`
+```text
+Project05-ConfigRecorderRole
+```
 
-The role is intended to support AWS Config resource recording and delivery.
+The role supports AWS Config resource recording and delivery.
 
 Its configuration includes:
 
-- AWS Config service trust policy.
+- AWS Config service trust policy scoped by source account and source ARN.
 - AWS managed policy `AWS_ConfigRole`.
-- A narrowly scoped S3 ListBucket permission for the archive bucket check.
+- A narrowly scoped `s3:ListBucket` permission on the source-account Config staging bucket.
 
-The archive bucket policy is also designed to permit the designated recorder role to perform the required bucket listing operation.
+The staging bucket policy separately authorizes the AWS Config service to deliver configuration objects.
 
-The actual AWS Config recorder and delivery channel have not yet been implemented in the current Terraform configuration.
+The recorder role bucket-listing permission is defined in:
 
----
+```text
+terraform/iam-config-recorder.tf
+```
 
-## 10. IAM Policy File Inventory
+This Terraform configuration is the authoritative source for the additional staging bucket permission.
 
-The following policy and trust templates are prepared locally.
+The Terraform configuration also defines the AWS Config recorder and delivery channel.
+
+## 10. S3 Replication Role
+
+The source account Terraform configuration defines:
+
+```text
+Project05-S3ReplicationRole
+```
+
+The role enables same-region cross-account replication from the Config staging bucket to the centralized archive bucket.
+
+### 10.1 Trust Relationship
+
+The role trusts the Amazon S3 service principal:
+
+```text
+s3.amazonaws.com
+```
+
+### 10.2 Source Permissions
+
+The role receives the source-side permissions required to:
+
+- Read source bucket versioning and replication configuration.
+- Retrieve source object version information.
+- Read source object versions and replication metadata.
+- Decrypt source objects using the staging KMS key through S3.
+
+### 10.3 Destination Permissions
+
+The role receives destination permissions required to:
+
+- Replicate objects.
+- Replicate object tags.
+- Encrypt replicated objects using the archive KMS key.
+
+Destination object permissions are restricted to the approved Config archive prefix.
+
+### 10.4 Replication Security Boundaries
+
+The replication configuration uses:
+
+- Same-region cross-account replication.
+- SSE-KMS encrypted object replication.
+- Dedicated source and destination customer-managed KMS keys.
+- A restricted Config object prefix.
+- Delete-marker replication disabled.
+
+The role does not receive general archive administration permissions.
+
+## 11. IAM Policy File Inventory
+
+The following policy and trust templates form the Project 05 IAM configuration.
 
 | File | Purpose |
 |---|---|
 | `archive-role-permissions.json` | Archive deployment role permissions |
 | `centralized-logging-trust.json` | Archive deployment role trust |
-| `config-recorder-s3-permissions.json` | Config recorder S3 permission reference |
 | `config-recorder-trust.json` | Config service trust |
 | `deployment-operator-permissions.json` | Source deployment operator permissions |
 | `deployment-operator-trust.json` | Source deployment role trust |
@@ -321,17 +386,15 @@ The following policy and trust templates are prepared locally.
 | `security-reader-trust.json` | Source security reader trust |
 | `user-assume-project05-roles.json` | Authorized IAM user role assumption permissions |
 
-The files are templates and have not been attached to live IAM roles.
+These templates are maintained as JSON policy documents and are validated locally for syntax and encoding.
 
-The Config recorder S3 permission reference is retained for policy documentation. The Terraform configuration also defines the corresponding inline permission, so the reference policy should not be attached redundantly.
+Terraform also defines service-role permissions and infrastructure relationships in the project configuration.
 
----
+## 12. IAM Validation Procedures
 
-## 11. IAM Validation Strategy
+The following procedures provide a consistent approach to validating IAM identities, trust relationships, and effective permissions.
 
-After target-account activation, perform the following tests.
-
-### 11.1 Identity Verification
+### 12.1 Identity Verification
 
 Verify the active identity:
 
@@ -339,23 +402,33 @@ Verify the active identity:
 aws sts get-caller-identity
 ```
 
-Confirm the expected AWS account and assumed role ARN.
+Confirm the expected AWS account and principal ARN.
 
-### 11.2 Deployment Role Assumption
+### 12.2 Deployment Role Assumption
 
-Test that the authorized IAM user can assume the source deployment role.
+Test that the authorized IAM identity can assume the source deployment role.
 
 Then verify that the source deployment role can assume the archive deployment role using the correct ExternalId.
 
-### 11.3 Reader Role Assumption
+Example source role assumption:
 
-Test that the authorized IAM user can assume the source security reader role.
+```powershell
+aws sts assume-role `
+    --role-arn "arn:aws:iam::<SOURCE_ACCOUNT_ID>:role/Project05-DeploymentOperatorRole" `
+    --role-session-name "Project05DeploymentValidation"
+```
+
+Use the resulting temporary credentials through a secure session mechanism.
+
+### 12.3 Reader Role Assumption
+
+Test that the authorized IAM identity can assume the source security reader role.
 
 Verify that it can assume the archive reader role using the separate reader ExternalId.
 
-### 11.4 Negative Trust Tests
+### 12.4 Negative Trust Tests
 
-Test that:
+Verify that:
 
 - An unauthorized principal cannot assume the deployment role.
 - An unauthorized principal cannot assume the reader role.
@@ -363,17 +436,15 @@ Test that:
 - The deployment role cannot assume unrelated roles.
 - The reader role cannot perform archive administration.
 
-### 11.5 Policy Review
+### 12.5 Policy Review
 
 Use IAM Access Analyzer and policy simulation where applicable to review permissions.
 
 A successful JSON parse does not prove that a policy grants the intended permissions or that AWS accepts every service integration.
 
-All policies must be reviewed and tested after deployment.
+Policy validation should include effective permissions, resource scope, trust conditions, and service-specific requirements.
 
----
-
-## 12. Credential Management
+## 13. Credential Management
 
 The project uses temporary role credentials for deployment and archive access.
 
@@ -385,39 +456,47 @@ Security requirements:
 - Do not expose session tokens in screenshots or CLI evidence.
 - Do not reuse credentials from other IAM users.
 - Use the authorized IAM identity and dedicated Project 05 roles.
+- Store ExternalId values and other sensitive deployment configuration securely.
 
-The repository should contain only sanitized policy templates and example configuration.
+The repository contains sanitized policy templates and example configuration rather than live credentials.
 
----
+## 14. IAM Security Considerations
 
-## 13. IAM Security Limitations and Review Items
-
-The following items require final review before production deployment:
+The following controls are important to the security of the IAM architecture:
 
 1. Verify the supported IAM resource scope for every action.
 2. Review KMS key creation permissions and supported request-tag conditions.
-3. Confirm that all archive role permissions match the final Terraform resources.
-4. Confirm the exact ExternalId values and trust conditions.
-5. Verify the Config service trust and delivery behavior.
+3. Match archive role permissions to the Terraform resources.
+4. Protect ExternalId values and maintain separate deployment and reader values.
+5. Verify the Config service trust and delivery permissions.
 6. Verify S3 and KMS service principal permissions.
-7. Confirm that the archive reader cannot modify or delete retained evidence.
-8. Validate the role assumption chain with real temporary credentials.
+7. Prevent the archive reader from modifying or deleting retained evidence.
+8. Use temporary credentials for role assumption.
+9. Monitor sensitive IAM, KMS, and S3 administration operations.
+10. Review effective permissions periodically.
 
-IAM policy syntax validation alone is insufficient to establish effective access control.
+IAM policy syntax validation alone is insufficient to establish effective access control. Trust relationships and authorization behavior must also be evaluated against the deployed AWS environment.
 
----
+## 15. Security Outcomes
 
-## 14. Completion Criteria
+| Security area | Outcome |
+|---|---|
+| Least privilege | Role permissions are scoped to defined Project 05 responsibilities |
+| Cross-account trust | Dedicated source and archive roles establish explicit trust relationships |
+| ExternalId conditions | Deployment and reader role assumptions use separate ExternalId values |
+| Administrative separation | Archive deployment and archive reading are separate responsibilities |
+| Config service access | Dedicated role provides AWS Config recorder permissions |
+| S3 replication | Dedicated role supports restricted cross-account Config replication |
+| Archive reader | S3 retrieval and KMS decryption are separated from administration |
+| Credential management | Temporary role credentials reduce reliance on long-term access keys |
+| Evidence protection | Reader permissions exclude archive administration and destructive operations |
 
-The IAM architecture will be considered validated only after:
+## 16. Conclusion
 
-- All five dedicated roles are deployed.
-- Trust relationships are verified.
-- ExternalId conditions are tested.
-- Deployment role assumption succeeds.
-- Reader role assumption succeeds.
-- Unauthorized role assumption is denied.
-- Archive reader permissions are verified as read-only.
-- KMS decrypt restrictions are validated.
-- IAM policy review is completed.
-- CLI evidence is collected.
+Project 05 uses dedicated IAM roles to establish controlled access between the source account and centralized archive account.
+
+The architecture separates deployment operations, archive reading, AWS Config recording, and S3 replication. Cross-account trust relationships use specific role principals and separate ExternalId conditions for deployment and reader access.
+
+The archive reader role is restricted to approved log retrieval and KMS decryption, while archive administration is assigned to a dedicated deployment role.
+
+Together, these IAM controls establish clear administrative boundaries, reduce unnecessary privileges, and support the secure preservation and investigation of centralized AWS security logs.

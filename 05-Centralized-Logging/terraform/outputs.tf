@@ -27,3 +27,14 @@ output "object_lock_mode" {
   description = "Configured default Object Lock retention mode."
   value       = var.object_lock_mode
 }
+
+
+output "config_staging_bucket_name" {
+  description = "Source-account AWS Config staging bucket."
+  value       = aws_s3_bucket.config_staging.id
+}
+
+output "config_staging_kms_key_arn" {
+  description = "Source-account KMS key for AWS Config staging objects."
+  value       = aws_kms_key.config_staging.arn
+}

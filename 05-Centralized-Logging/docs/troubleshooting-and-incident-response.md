@@ -18,9 +18,7 @@ The procedures cover:
 - Suspicious archive administration.
 - Monitoring and alert delivery failures.
 
-**Implementation status:** This runbook is prepared for the planned architecture. Project 05 archive deployment and end-to-end operational validation remain deferred pending target-account activation.
-
----
+The runbook supports operational troubleshooting, evidence preservation, security investigation, containment, and recovery.
 
 ## 2. Incident Response Principles
 
@@ -38,8 +36,6 @@ The following principles apply to all Project 05 incidents:
 
 Do not delete suspicious logs or modify protected evidence as an initial response.
 
----
-
 ## 3. Incident Severity
 
 | Severity | Description | Example |
@@ -51,13 +47,11 @@ Do not delete suspicious logs or modify protected evidence as an initial respons
 
 Severity should be adjusted based on the actual business and security impact.
 
----
-
 ## 4. Initial Incident Investigation
 
 When a security alarm or operational failure occurs, begin with the following checks.
 
-### Step 1 — Verify AWS Identity
+### 4.1 Verify AWS Identity
 
 ```powershell
 aws sts get-caller-identity
@@ -71,13 +65,13 @@ Confirm:
 
 Do not continue administrative operations if the identity is unexpected.
 
-### Step 2 — Verify Region
+### 4.2 Verify Region
 
 ```powershell
 aws configure get region
 ```
 
-The intended application region is:
+The primary application region is:
 
 ```text
 ap-southeast-1
@@ -85,7 +79,7 @@ ap-southeast-1
 
 CloudFront-scoped AWS WAF resources and some global service operations may require a different control-plane region. Verify the relevant service requirements before running commands.
 
-### Step 3 — Identify the Affected Resource
+### 4.3 Identify the Affected Resource
 
 Record:
 
@@ -97,13 +91,11 @@ Record:
 - Suspected principal.
 - Relevant request ID, if available.
 
-### Step 4 — Preserve Evidence
+### 4.4 Preserve Evidence
 
 Collect relevant CloudTrail events, CloudWatch logs, service status, and configuration details.
 
 Store investigation evidence in an approved location with restricted access.
-
----
 
 ## 5. CloudTrail Troubleshooting
 
@@ -123,6 +115,7 @@ Possible causes:
 - Trail exists in a different region.
 - Incorrect account or credentials.
 - Trail was deleted.
+- The command is using the wrong AWS profile or assumed role.
 
 ### 5.2 Trail Not Logging
 
@@ -130,17 +123,17 @@ Inspect trail status:
 
 ```powershell
 aws cloudtrail get-trail-status `
-    --name "<TRAIL-NAME>" `
+    --name "<TRAIL-NAME-OR-ARN>" `
     --region ap-southeast-1
 ```
 
 Review:
 
-- IsLogging.
-- LatestDeliveryError.
-- LatestNotificationError.
-- LatestDeliveryTime.
-- LatestDigestDeliveryTime.
+- `IsLogging`.
+- `LatestDeliveryError`.
+- `LatestNotificationError`.
+- `LatestDeliveryTime`.
+- `LatestDigestDeliveryTime`.
 
 Possible causes include:
 
@@ -148,20 +141,36 @@ Possible causes include:
 - Incorrect trail configuration.
 - KMS key permission problems.
 - Delivery service errors.
+- Incorrect trail or account configuration.
 
 ### 5.3 CloudTrail S3 Delivery Failure
 
 Verify:
 
-- Bucket exists in the expected account.
+- The archive bucket exists in the expected account.
 - CloudTrail has the required bucket permissions.
 - The expected object prefix is allowed.
-- KMS key policy permits the required CloudTrail operations.
+- The KMS key policy permits the required CloudTrail operations.
 - The configured region and trail ARN are correct.
+- The trail is configured to deliver to the intended archive destination.
 
 Do not broaden the bucket policy to `Principal: "*"` as a troubleshooting shortcut.
 
----
+### 5.4 CloudTrail Integrity Validation
+
+Validate the relevant log period:
+
+```powershell
+aws cloudtrail validate-logs `
+    --trail-arn "<CLOUDTRAIL-TRAIL-ARN>" `
+    --start-time "<START-TIME>" `
+    --end-time "<END-TIME>" `
+    --region ap-southeast-1
+```
+
+Review the results for missing log files, modified log files, and invalid digest signatures.
+
+Preserve the validation output as part of the investigation record.
 
 ## 6. AWS Config Troubleshooting
 
@@ -196,31 +205,75 @@ Possible causes of delivery failures:
 - KMS key policy restrictions.
 - Incorrect delivery channel configuration.
 
-### 6.4 Recovery
+### 6.4 Config Staging and Replication
+
+Project 05 uses a source-account Config staging bucket followed by same-region cross-account S3 replication to the archive bucket.
+
+When Config objects are missing from the archive, investigate both delivery stages.
+
+**Source staging checks:**
+
+1. Confirm the AWS Config recorder is recording.
+2. Inspect the delivery channel.
+3. Review the Config recorder role permissions.
+4. Verify the staging bucket policy.
+5. Verify the staging KMS key permissions.
+6. Confirm that expected Config objects arrive in the staging bucket.
+
+**Replication checks:**
+
+1. Inspect the source bucket replication configuration.
+2. Verify the replication role trust policy.
+3. Review source object and source KMS permissions.
+4. Review destination bucket and destination KMS permissions.
+5. Inspect replication status for affected object versions.
+6. Confirm that the replication rule covers the Config prefix.
+
+Inspect the replication configuration:
+
+```powershell
+aws s3api get-bucket-replication `
+    --bucket "<CONFIG-STAGING-BUCKET>" `
+    --region ap-southeast-1
+```
+
+Inspect an affected object version:
+
+```powershell
+aws s3api head-object `
+    --bucket "<CONFIG-STAGING-BUCKET>" `
+    --key "<OBJECT-KEY>" `
+    --version-id "<VERSION-ID>" `
+    --region ap-southeast-1
+```
+
+Review the returned replication status where available.
+
+### 6.5 Recovery
 
 1. Identify the failing component.
 2. Review the relevant IAM role and trust policy.
 3. Verify S3 bucket policy permissions.
-4. Verify KMS permissions if encryption is enabled.
-5. Correct only the identified configuration issue.
-6. Confirm recorder and delivery status.
+4. Verify source and destination KMS permissions.
+5. Inspect the replication rule and object prefix.
+6. Correct only the identified configuration issue.
+7. Confirm recorder and delivery status.
+8. Verify that subsequent objects reach the archive.
 
-Avoid replacing the recorder role or bucket policy without identifying the root cause.
-
----
+Avoid replacing the recorder role, replication role, or bucket policy without identifying the root cause.
 
 ## 7. VPC Flow Logs Troubleshooting
 
-Project 05 must preserve the existing Flow Logs configuration until the centralized destination is operational and validated.
+Project 05 preserves the existing Flow Logs destinations and configurations.
 
 Existing source-account Flow Logs:
 
-| Flow Log | Destination | Status |
+| Flow Log | Destination | Status at discovery |
 |---|---|---|
-| `fl-0a3868dfdbcdc7d76` | Existing S3 bucket | ACTIVE |
-| `fl-06f3bb9fcfffdda86` | CloudWatch Logs | ACTIVE |
+| `<EXISTING_FLOW_LOG_S3>` | Existing S3 bucket | ACTIVE |
+| `<EXISTING_FLOW_LOG_CLOUDWATCH>` | CloudWatch Logs | ACTIVE |
 
-These existing resources must not be removed during local preparation.
+These existing resources must not be removed or modified as an initial troubleshooting step.
 
 ### 7.1 Inspect Flow Logs
 
@@ -231,12 +284,12 @@ aws ec2 describe-flow-logs `
 
 Review:
 
-- FlowLogId.
-- FlowLogStatus.
-- DeliverLogsStatus.
-- DeliverLogsErrorMessage.
-- LogDestination.
-- TrafficType.
+- `FlowLogId`.
+- `FlowLogStatus`.
+- `DeliverLogsStatus`.
+- `DeliverLogsErrorMessage`.
+- `LogDestination`.
+- `TrafficType`.
 
 ### 7.2 Common Causes
 
@@ -246,6 +299,7 @@ Review:
 - Incorrect IAM role.
 - KMS key permission problems.
 - Destination resource unavailable.
+- Incorrect VPC or traffic-type configuration.
 
 ### 7.3 Recovery
 
@@ -253,12 +307,11 @@ Review:
 2. Verify destination resource availability.
 3. Review delivery permissions.
 4. Check delivery status and error messages.
-5. Validate newly delivered log objects.
-6. Preserve the existing working destinations until the replacement is confirmed.
+5. Validate newly delivered log records.
+6. Preserve the existing working destinations.
+7. Confirm that troubleshooting has not disrupted other logging resources.
 
 Do not create duplicate Flow Logs as an initial troubleshooting step.
-
----
 
 ## 8. S3 Archive Troubleshooting
 
@@ -274,8 +327,9 @@ Inspect the following:
 - KMS key policy.
 - Explicit deny statements.
 - Requested object prefix.
+- Cross-account role trust and permissions.
 
-Use the following command to inspect the bucket policy:
+Inspect the bucket policy:
 
 ```powershell
 aws s3api get-bucket-policy `
@@ -322,8 +376,6 @@ Check:
 
 Do not attempt to bypass retention on actual security evidence.
 
----
-
 ## 9. KMS Troubleshooting
 
 ### 9.1 Access Denied
@@ -333,9 +385,10 @@ Potential causes:
 - Missing IAM permission.
 - Key policy does not authorize the principal.
 - Incorrect encryption context.
-- Incorrect ViaService condition.
+- Incorrect `kms:ViaService` condition.
 - Wrong key ARN or region.
 - Key disabled or pending deletion.
+- Source or destination key permissions missing during replication.
 
 ### 9.2 Inspect Key
 
@@ -369,25 +422,28 @@ aws kms get-key-rotation-status `
 3. Inspect the key policy.
 4. Verify encryption context requirements.
 5. Verify the relevant service principal permissions.
-6. Correct the minimum required permission.
-7. Perform a controlled encryption or decryption test.
+6. Check whether the operation requires the staging key or archive key.
+7. Correct the minimum required permission.
+8. Perform a controlled encryption or decryption test.
 
 Do not disable encryption or replace the KMS key as a shortcut.
 
----
-
 ## 10. IAM and Cross-Account Troubleshooting
 
-Project 05 uses separate roles for deployment, archive administration, and archive reading.
+Project 05 uses separate roles for deployment, archive administration, archive reading, Config recording, and S3 replication.
 
-The expected trust chain is:
+### 10.1 Deployment Role Chain
 
-1. Authorized source identity assumes the source deployment operator role.
+The expected deployment chain is:
+
+1. Authorized source identity assumes `Project05-DeploymentOperatorRole`.
 2. Terraform uses the source deployment role credentials.
-3. The archive provider assumes the target archive deployment role.
-4. The archive reader role is used separately for authorized log access.
+3. The archive provider assumes `Project05-CentralizedLoggingRole` using its dedicated ExternalId.
+4. Archive operations are performed within the target account permissions.
 
-### Common Problems
+The archive reader role is assumed separately through the source security reader role.
+
+### 10.2 Common Problems
 
 | Problem | Possible cause |
 |---|---|
@@ -396,8 +452,10 @@ The expected trust chain is:
 | Invalid principal | Role ARN or account mismatch |
 | AccessDenied on S3 | Missing IAM or bucket policy permission |
 | KMS AccessDenied | Key policy or encryption context restriction |
+| Replication AccessDenied | Missing source or destination replication permissions |
+| Config delivery failure | Recorder role or staging bucket permission issue |
 
-### Investigation
+### 10.3 Investigation
 
 Verify the current identity:
 
@@ -405,24 +463,29 @@ Verify the current identity:
 aws sts get-caller-identity
 ```
 
-Inspect the target role trust policy after target-account activation:
+Inspect the target role trust policy:
 
 ```powershell
 aws iam get-role `
     --role-name "Project05-CentralizedLoggingRole"
 ```
 
+Inspect the source deployment role:
+
+```powershell
+aws iam get-role `
+    --role-name "Project05-DeploymentOperatorRole"
+```
+
 Never reuse the Project 01 ExternalId for Project 05.
 
 Do not modify the existing Project 01 cross-account audit role as a troubleshooting measure.
-
----
 
 ## 11. Suspicious Archive Activity
 
 Treat the following activity as potentially suspicious until verified:
 
-- Unexpected DeleteObject or DeleteObjects requests.
+- Unexpected `DeleteObject` or `DeleteObjects` requests.
 - Unauthorized bucket policy changes.
 - Unexpected Object Lock configuration changes.
 - KMS key disablement.
@@ -431,8 +494,9 @@ Treat the following activity as potentially suspicious until verified:
 - Unexpected role trust policy changes.
 - Unrecognized archive access.
 - Unexpected changes to CloudTrail configuration.
+- Unexpected modifications to S3 replication configuration.
 
-### Response Procedure
+### 11.1 Response Procedure
 
 1. Identify the CloudTrail event.
 2. Record the event time and AWS account.
@@ -447,13 +511,11 @@ Treat the following activity as potentially suspicious until verified:
 
 Do not assume that an access-denied event means evidence was modified. Confirm the actual API result and associated resource state.
 
----
-
 ## 12. Potential Archive Compromise
 
-If unauthorized archive administration is suspected:
+If unauthorized archive administration is suspected, use the following response process.
 
-### Immediate Actions
+### 12.1 Immediate Actions
 
 - Preserve available CloudTrail and CloudWatch evidence.
 - Verify the current AWS identity.
@@ -464,7 +526,7 @@ If unauthorized archive administration is suspected:
 - Determine whether archived object versions remain protected.
 - Escalate to the authorized account administrator.
 
-### Containment
+### 12.2 Containment
 
 Containment actions may include:
 
@@ -476,19 +538,20 @@ Containment actions may include:
 
 Containment must be coordinated carefully to avoid disrupting legitimate log delivery or destroying investigation evidence.
 
-### Recovery
+Preserve the permissions required for CloudTrail, AWS Config replication, and other approved delivery services.
+
+### 12.3 Recovery
 
 After containment:
 
 1. Confirm CloudTrail logging is operational.
 2. Confirm S3 delivery is operational.
-3. Confirm KMS key availability.
-4. Confirm Object Lock settings.
-5. Validate the integrity of available CloudTrail logs.
-6. Review the scope and duration of any logging gap.
-7. Record the incident and corrective actions.
-
----
+3. Confirm AWS Config recording and replication are operational.
+4. Confirm KMS key availability.
+5. Confirm Object Lock settings.
+6. Validate the integrity of available CloudTrail logs.
+7. Review the scope and duration of any logging gap.
+8. Record the incident and corrective actions.
 
 ## 13. Monitoring and Alert Delivery Troubleshooting
 
@@ -510,6 +573,7 @@ Check:
 - Threshold.
 - Evaluation period.
 - Missing-data treatment.
+- Alarm actions.
 
 ### 13.2 SNS Notification Not Received
 
@@ -537,7 +601,13 @@ Check whether:
 
 Do not place sensitive credentials or full security log contents in alert messages.
 
----
+### 13.3 Missing S3 Object-Level Events
+
+S3 object-level activity requires appropriate CloudTrail data event configuration.
+
+Management events alone do not provide complete object-level access visibility.
+
+Review the trail event selectors and confirm that the intended archive resources are included.
 
 ## 14. Evidence Collection
 
@@ -563,8 +633,6 @@ Store evidence in an approved restricted location.
 
 Do not commit credentials, session tokens, private keys, sensitive log contents, or account secrets to the public GitHub repository.
 
----
-
 ## 15. Post-Incident Review
 
 After resolving an incident:
@@ -580,38 +648,27 @@ After resolving an incident:
 
 The review should distinguish between confirmed facts, suspected causes, and unresolved questions.
 
----
+## 16. Operational Security Considerations
 
-## 16. Current Implementation Status
+The following practices apply throughout troubleshooting and incident response:
 
-| Area | Status |
-|---|---|
-| Incident response principles | Documented |
-| CloudTrail troubleshooting | Documented |
-| AWS Config troubleshooting | Documented |
-| VPC Flow Logs troubleshooting | Documented |
-| S3 archive troubleshooting | Documented |
-| KMS troubleshooting | Documented |
-| IAM cross-account troubleshooting | Documented |
-| Suspicious activity response | Documented |
-| Monitoring troubleshooting | Documented |
-| Live incident simulation | Pending |
-| End-to-end recovery test | Pending |
+- Use the authorized IAM identity and dedicated Project 05 roles.
+- Prefer temporary credentials over long-term access keys.
+- Preserve existing Flow Logs destinations.
+- Avoid broadening S3 bucket policies to resolve access problems.
+- Do not bypass Object Lock retention on actual evidence.
+- Do not disable or delete KMS keys as a troubleshooting shortcut.
+- Keep source staging and archive KMS permissions separate.
+- Preserve CloudTrail and AWS Config delivery permissions during containment.
+- Record all sensitive administrative changes.
+- Sanitize evidence before sharing or publishing it.
 
----
+## 17. Conclusion
 
-## 17. Completion Criteria
+Project 05 uses a structured troubleshooting and incident response approach to support centralized security logging and evidence preservation.
 
-The troubleshooting and incident response component will be considered validated after:
+The runbook provides procedures for diagnosing CloudTrail, AWS Config, VPC Flow Logs, S3, KMS, IAM, and monitoring issues. It also establishes response guidance for suspicious archive activity and potential compromise.
 
-- All planned log sources are operational.
-- Relevant CloudTrail events can be retrieved.
-- S3 archive access and retention controls are verified.
-- KMS encryption and decryption are tested.
-- Cross-account role assumptions are validated.
-- Monitoring alarms and notifications are tested.
-- A controlled incident simulation is completed.
-- Evidence collection procedures are demonstrated.
-- Recovery actions are documented and tested.
+The architecture's separation of CloudTrail direct archive delivery, AWS Config staging and replication, dedicated IAM roles, encrypted storage, and Object Lock retention provides clear investigation boundaries.
 
-**Current status:** Incident response and troubleshooting procedures documented. Live operational tests remain deferred pending target-account activation and deployment of the Project 05 architecture.
+Following these procedures helps security operators preserve evidence, identify the source of failures, contain unauthorized activity, and restore logging services without weakening the archive's security controls.

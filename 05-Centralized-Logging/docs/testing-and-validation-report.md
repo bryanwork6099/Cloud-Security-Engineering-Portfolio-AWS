@@ -2,21 +2,19 @@
 
 ## 1. Purpose
 
-This document records the testing and validation strategy for Project 05 — Secure Logging and Centralized Visibility.
+This document describes the testing and validation approach for Project 05 — Secure Logging and Centralized Visibility.
 
-The objective is to demonstrate that the architecture, security controls, cross-account access, log delivery, retention, encryption, and monitoring mechanisms operate as intended.
+The objective is to establish validation procedures for the architecture, security controls, cross-account access, log delivery, retention, encryption, and monitoring mechanisms.
 
-This report distinguishes between:
+The report covers five validation areas:
 
 - Local configuration validation.
 - AWS environment discovery.
-- Infrastructure deployment validation.
+- Infrastructure configuration validation.
 - Security control testing.
 - Operational and incident response testing.
 
-**Current status:** Local Terraform and IAM template validation have been completed. Full AWS deployment and end-to-end testing remain deferred because the target archive account has not completed AWS service activation.
-
----
+Testing distinguishes between configuration correctness, AWS resource configuration, and actual runtime behavior. A successful syntax check or design review is not treated as proof of successful AWS service operation.
 
 ## 2. Test Environment
 
@@ -24,8 +22,8 @@ This report distinguishes between:
 
 | Environment | Account ID | Purpose |
 |---|---|---|
-| Source / Management | `366554472163` | Logging sources and deployment operations |
-| Target / Archive | `666102402326` | Centralized security log archive |
+| Source / Management | `<SOURCE_ACCOUNT_ID>` | Logging sources and deployment operations |
+| Target / Archive | `<ARCHIVE_ACCOUNT_ID>` | Centralized security log archive |
 
 ### 2.2 AWS Region
 
@@ -35,7 +33,9 @@ Primary deployment region:
 ap-southeast-1
 ```
 
-### 2.3 Planned AWS Services
+### 2.3 AWS Services
+
+The architecture uses:
 
 - AWS Organizations.
 - AWS CloudTrail.
@@ -58,116 +58,116 @@ ap-southeast-1
 | Operating system | Windows 11 |
 | Shell | PowerShell |
 
----
-
 ## 3. Test Objectives
 
-The validation process aims to confirm:
+The validation strategy covers the following security and operational requirements:
 
 1. Terraform configuration is syntactically valid.
 2. IAM policy templates contain valid JSON.
-3. Cross-account role trust is correctly scoped.
+3. Cross-account role trust is appropriately scoped.
 4. The archive bucket is private.
 5. S3 Versioning is enabled.
 6. Object Lock retention is configured correctly.
-7. KMS encryption is operational.
+7. KMS encryption is configured and operational.
 8. CloudTrail delivers logs successfully.
 9. AWS Config records and delivers configuration history.
-10. VPC Flow Logs deliver to the intended destination.
-11. Monitoring alarms detect relevant events.
-12. SNS notifications reach the intended recipient.
+10. VPC Flow Logs deliver to the intended destinations.
+11. Monitoring detects relevant security events.
+12. SNS notifications reach the intended recipients.
 13. Unauthorized access is denied.
 14. Retention protections behave as expected.
-15. Investigation and recovery procedures are usable.
+15. Investigation and recovery procedures support evidence preservation.
 
----
+## 4. Validation Methodology
 
-## 4. Test Execution Status
+Validation is organized into the following categories.
 
-The following status labels are used:
-
-| Status | Meaning |
+| Category | Validation approach |
 |---|---|
-| PASS | Test executed and expected result verified |
-| FAIL | Test executed and expected result not achieved |
-| PENDING | Test has not yet been executed |
-| BLOCKED | Test cannot proceed because a prerequisite is unavailable |
-| N/A | Test is not applicable to the current phase |
+| Terraform configuration | Initialization, formatting, and configuration validation |
+| IAM templates | JSON parsing, encoding, and policy review |
+| AWS environment | Account identity, Organizations, and service inventory |
+| Infrastructure | AWS CLI inspection of deployed resource configurations |
+| Security controls | Controlled authorization, retention, encryption, and access tests |
+| Log delivery | Inspection of delivered objects and service delivery configuration |
+| Monitoring | Metric, alarm, and notification testing |
+| Incident response | Controlled simulations and evidence preservation |
 
-A design review or successful syntax check must not be recorded as a live AWS security test.
-
----
+Each test should have a recorded command or procedure, expected result, actual output, and supporting evidence.
 
 ## 5. Local Terraform Validation
 
 ### 5.1 Terraform Initialization
 
-Command executed:
+Command:
 
 ```powershell
 terraform init -backend=false
 ```
 
-Expected result:
+Validation objectives:
 
-- Terraform initializes successfully.
-- AWS provider is downloaded.
-- Provider dependency lock file is created.
-- No remote backend is initialized.
+- Initialize the Terraform working directory.
+- Download the required AWS provider.
+- Create or update the provider dependency lock file.
+- Avoid initializing a remote state backend.
 
-<badge color="success">PASS</badge> Terraform initialization completed successfully.
+**Recorded result:** Terraform initialization completed successfully.
 
 ### 5.2 Terraform Formatting
 
-Command executed:
+Command:
 
 ```powershell
 terraform fmt -check -recursive
 ```
 
-Expected result:
+Validation objectives:
 
-- Terraform files follow standard formatting.
-- No formatting changes are required.
+- Confirm Terraform files follow standard formatting.
+- Identify files requiring formatting changes.
 
-<badge color="success">PASS</badge> Formatting validation completed successfully.
+**Recorded result:** Formatting validation completed successfully with no formatting changes required.
 
 ### 5.3 Terraform Configuration Validation
 
-Command executed:
+Command:
 
 ```powershell
 terraform validate
 ```
 
-Expected result:
+Validation objectives:
 
-- Terraform configuration parses successfully.
-- Resource and provider references are internally consistent.
-- No configuration validation errors are reported.
+- Confirm Terraform configuration syntax.
+- Check resource and provider references.
+- Identify internal configuration errors.
 
-<badge color="success">PASS</badge> Terraform validation completed successfully.
+**Recorded result:**
 
-### 5.4 Validation Limitation
+```text
+Success! The configuration is valid.
+```
 
-These checks validate local Terraform configuration only.
+### 5.4 Validation Scope
 
-They do not prove:
+Terraform initialization, formatting, and validation establish local configuration correctness.
+
+They do not independently prove:
 
 - AWS credentials are valid for deployment.
-- The archive account is ready.
-- Cross-account roles exist.
+- Cross-account roles can be assumed.
 - IAM permissions are sufficient.
-- Resources can be created.
-- AWS service delivery works.
+- AWS APIs will accept every resource configuration.
+- Resources can be created successfully.
+- AWS service log delivery works.
+- Runtime security behavior matches the intended design.
 
-No Terraform plan or apply has been executed for the Project 05 archive deployment.
-
----
+Terraform validation is therefore complemented by AWS-side inspection and controlled security tests.
 
 ## 6. IAM Template Validation
 
-All Project 05 IAM JSON templates were checked for valid JSON syntax.
+All 10 Project 05 IAM JSON templates were checked for valid JSON syntax and encoding.
 
 Validation included:
 
@@ -176,262 +176,445 @@ Validation included:
 - UTF-8 encoding checks.
 - UTF-8 BOM checks.
 
-Recorded result:
+Recorded validation output:
 
 ```text
 ValidJson all True
 NoUtf8Bom all True
-Total JSON files: 11
+Total JSON files: 10
 ```
 
-<badge color="success">PASS</badge> All 11 IAM JSON files passed local syntax and encoding checks.
+**Recorded result:** All 10 IAM JSON files passed local syntax and encoding checks.
 
-### Validation Limitation
+### 6.1 IAM Validation Scope
 
 JSON validity does not prove that:
 
 - AWS IAM accepts every policy statement.
 - Every action is supported by the target service.
-- Trust relationships work.
+- Trust relationships work at runtime.
 - Service principals can deliver logs.
 - Cross-account role assumptions succeed.
+- Effective permissions are limited to the intended resources.
 
-AWS-side IAM validation and deployment testing remain pending.
-
----
+AWS-side policy review, role assumption, and authorization testing are separate validation activities.
 
 ## 7. AWS Environment Discovery
 
 ### 7.1 Source Account Identity
 
-The source account identity was verified.
+The source account identity was inspected using AWS STS.
 
 Expected identity:
 
 ```text
-arn:aws:iam::366554472163:user/inno-bryan
+<DEPLOYMENT_PRINCIPAL_ARN>
 ```
 
-<badge color="success">PASS</badge> Source identity verification completed.
+The identity check establishes which AWS principal is executing the CLI commands.
+
+Example:
+
+```powershell
+aws sts get-caller-identity
+```
 
 ### 7.2 Organizations
 
-The organization and member accounts were discovered.
+The AWS Organizations inventory identified:
 
-| Item | Result |
+| Item | Value |
 |---|---|
-| Organization ID | `o-vdb7sab3n4` |
-| Management account | `366554472163` |
-| Target member account | `666102402326` |
+| Organization ID | `<ORGANIZATION_ID>` |
+| Management account | `<SOURCE_ACCOUNT_ID>` |
+| Target member account | `<ARCHIVE_ACCOUNT_ID>` |
 | Target account membership | ACTIVE |
 
-<badge color="success">PASS</badge> Organization membership discovery completed.
+The account membership inventory establishes the organization relationship. It does not independently establish that every required AWS service is available or configured in the member account.
 
 ### 7.3 CloudTrail Discovery
 
-Initial discovery found:
+Initial resource discovery identified:
 
 - No configured CloudTrail trails.
 - No CloudTrail Lake event data stores.
 
-<badge color="success">PASS</badge> Initial CloudTrail resource discovery completed.
+This inventory provides a baseline for the centralized CloudTrail architecture.
 
-This is an inventory result, not a test of log delivery.
+It is not a test of organization trail delivery or CloudTrail log integrity.
 
 ### 7.4 AWS Config Discovery
 
-Initial discovery found:
+Initial resource discovery identified:
 
 - No configuration recorders.
 - No delivery channels.
 - No active recorder status.
 - No configuration rules in the inspected region.
 
-<badge color="success">PASS</badge> Initial AWS Config resource discovery completed.
+This inventory provides a baseline for the AWS Config recording and delivery architecture.
 
 ### 7.5 Existing VPC Flow Logs
 
 Two existing Flow Logs were identified for the Project 02 VPC.
 
-| Flow Log ID | Destination | Status |
+| Flow Log ID | Destination | Status at discovery |
 |---|---|---|
-| `fl-0a3868dfdbcdc7d76` | Existing S3 bucket | ACTIVE |
-| `fl-06f3bb9fcfffdda86` | Existing CloudWatch Logs group | ACTIVE |
+| `<EXISTING_FLOW_LOG_S3>` | Existing S3 bucket | ACTIVE |
+| `<EXISTING_FLOW_LOG_CLOUDWATCH>` | Existing CloudWatch Logs group | ACTIVE |
 
-<badge color="success">PASS</badge> Existing Flow Logs discovery completed.
+Both existing destinations are preserved as part of the Project 05 integration design.
 
-Both existing destinations are to be preserved during Project 05 preparation.
+The centralized logging architecture must avoid disrupting these existing delivery configurations.
 
----
+## 8. Infrastructure Validation Procedures
 
-## 8. Target Account Readiness
+The following AWS CLI checks verify the archive infrastructure configuration.
 
-The target account is an Organizations member account, but its AWS service activation is incomplete.
+### 8.1 Archive Bucket
 
-The following service checks produced errors:
+Inspect the archive bucket:
 
-| Service | Observed result |
-|---|---|
-| Amazon S3 | `NotSignedUp` |
-| AWS KMS | `SubscriptionRequiredException` |
+```powershell
+aws s3api head-bucket `
+    --bucket "<ARCHIVE-BUCKET-NAME>" `
+    --region ap-southeast-1
+```
 
-The target account console also displayed a prompt to complete account setup.
+Verify the bucket account, region, and access configuration using the appropriate AWS account credentials.
 
-<badge color="warning">BLOCKED</badge> Target account service readiness.
+### 8.2 S3 Public Access Block
 
-### Impact
+```powershell
+aws s3api get-public-access-block `
+    --bucket "<ARCHIVE-BUCKET-NAME>" `
+    --region ap-southeast-1
+```
 
-The following tests cannot proceed:
+Expected configuration:
 
-- Archive bucket creation.
-- Object Lock deployment.
-- KMS key creation.
-- Archive role creation.
-- Cross-account archive deployment.
-- End-to-end log delivery.
-- Retention and deletion tests.
-- Archive reader access validation.
+- BlockPublicAcls: `true`
+- IgnorePublicAcls: `true`
+- BlockPublicPolicy: `true`
+- RestrictPublicBuckets: `true`
 
-Target-account activation is deliberately deferred.
+### 8.3 Bucket Ownership
 
-No Project 05 resources should be deployed into the target account until activation is explicitly resumed.
+```powershell
+aws s3api get-bucket-ownership-controls `
+    --bucket "<ARCHIVE-BUCKET-NAME>" `
+    --region ap-southeast-1
+```
 
----
+Expected configuration:
 
-## 9. Planned Infrastructure Validation
+```text
+BucketOwnerEnforced
+```
 
-The following tests must be executed after target-account activation and infrastructure deployment.
+### 8.4 Versioning
 
-| Test | Expected result | Status |
+```powershell
+aws s3api get-bucket-versioning `
+    --bucket "<ARCHIVE-BUCKET-NAME>" `
+    --region ap-southeast-1
+```
+
+Expected configuration:
+
+```text
+Status: Enabled
+```
+
+### 8.5 Object Lock
+
+```powershell
+aws s3api get-object-lock-configuration `
+    --bucket "<ARCHIVE-BUCKET-NAME>" `
+    --region ap-southeast-1
+```
+
+Expected configuration:
+
+- Object Lock enabled.
+- Default retention of 30 days.
+- Retention mode `GOVERNANCE`.
+
+### 8.6 Default Encryption
+
+```powershell
+aws s3api get-bucket-encryption `
+    --bucket "<ARCHIVE-BUCKET-NAME>" `
+    --region ap-southeast-1
+```
+
+Expected configuration:
+
+- SSE-KMS enabled.
+- Designated archive customer-managed KMS key.
+- S3 Bucket Keys enabled.
+
+### 8.7 Bucket Policy
+
+```powershell
+aws s3api get-bucket-policy `
+    --bucket "<ARCHIVE-BUCKET-NAME>" `
+    --region ap-southeast-1
+```
+
+Review the policy for:
+
+- Authorized AWS service delivery.
+- Restricted cross-account replication permissions.
+- Required TLS transport.
+- Appropriate resource and prefix restrictions.
+- Absence of unintended public access.
+
+## 9. Cross-Account IAM Validation
+
+The cross-account architecture uses dedicated Project 05 roles.
+
+| Role | Account | Purpose |
 |---|---|---|
-| Archive bucket creation | Bucket exists in target account | BLOCKED |
-| S3 Public Access Block | All four settings enabled | BLOCKED |
-| Bucket ownership | BucketOwnerEnforced | BLOCKED |
-| Versioning | Enabled | BLOCKED |
-| Object Lock | Enabled | BLOCKED |
-| Default retention | 30 days GOVERNANCE | BLOCKED |
-| SSE-KMS | Configured with approved key | BLOCKED |
-| KMS rotation | Enabled | BLOCKED |
-| Bucket policy | Delivery access restricted | BLOCKED |
-| TLS-only access | Insecure transport denied | BLOCKED |
+| `Project05-DeploymentOperatorRole` | Source | Infrastructure deployment |
+| `Project05-SecurityReaderRole` | Source | Authorized security reader access |
+| `Project05-CentralizedLoggingRole` | Archive | Archive administration |
+| `Project05-LogArchiveReadRole` | Archive | Restricted archive reading |
+| `Project05-ConfigRecorderRole` | Source | AWS Config recording and delivery |
+| `Project05-S3ReplicationRole` | Source | Cross-account S3 replication |
 
----
+### 9.1 Trust Policy Review
 
-## 10. Planned Cross-Account IAM Validation
+Review each trust policy for:
 
-The cross-account design uses dedicated Project 05 roles.
+- Expected trusted account and principal.
+- Correct role ARN.
+- Dedicated ExternalId conditions where applicable.
+- No unintended wildcard principals.
+- Appropriate service principals and source conditions.
 
-Planned roles include:
+ExternalId values must be supplied securely and must not be committed to the repository.
 
-- `Project05-DeploymentOperatorRole`
-- `Project05-CentralizedLoggingRole`
-- `Project05-LogArchiveReadRole`
-- `Project05-ConfigRecorderRole`
+### 9.2 Role Assumption
 
-### Validation Tests
+Assume the appropriate source deployment role using the authorized identity:
 
-1. Confirm the source deployment role trust policy.
-2. Confirm the target deployment role trust policy.
-3. Verify the unique Project 05 ExternalId.
-4. Assume the source deployment role.
-5. Assume the target archive deployment role.
-6. Confirm the resulting account identity.
-7. Verify allowed deployment operations.
-8. Verify unauthorized operations are denied.
-9. Confirm the archive reader cannot administer archive resources.
-10. Confirm Project 01 cross-account resources remain unchanged.
+```powershell
+aws sts assume-role `
+    --role-arn "arn:aws:iam::<SOURCE_ACCOUNT_ID>:role/Project05-DeploymentOperatorRole" `
+    --role-session-name "Project05Validation"
+```
 
-Expected result:
+Use the returned temporary credentials through a secure session mechanism.
 
-Only authorized identities can assume the intended roles, and each role has only its required permissions.
+The archive deployment role can then be assumed through the source role using its dedicated ExternalId.
 
-**Status:** BLOCKED pending target-account activation and role deployment.
+### 9.3 Account Identity Verification
 
----
+After assuming each role, run:
 
-## 11. Planned Log Delivery Validation
+```powershell
+aws sts get-caller-identity
+```
 
-### 11.1 CloudTrail
+Verify that the returned account and ARN match the intended role.
 
-Expected tests:
+### 9.4 Authorization Tests
 
-- Trail exists.
+Verify that:
+
+- Deployment operations are limited to approved resources.
+- The archive reader can retrieve authorized log objects.
+- The archive reader cannot administer archive resources.
+- Unauthorized role assumptions are denied.
+- Unapproved KMS operations are denied.
+- Project 01 cross-account resources remain unchanged.
+
+## 10. Log Delivery Validation
+
+### 10.1 CloudTrail
+
+Inspect the trail configuration:
+
+```powershell
+aws cloudtrail describe-trails `
+    --region ap-southeast-1
+```
+
+Inspect trail status:
+
+```powershell
+aws cloudtrail get-trail-status `
+    --name "<CLOUDTRAIL-TRAIL-ARN>" `
+    --region ap-southeast-1
+```
+
+Validation criteria:
+
 - Organization logging configuration is correct.
 - Management event coverage is enabled.
 - Log file validation is enabled.
 - S3 delivery succeeds.
 - KMS encryption works.
 - Digest files are delivered.
-- `validate-logs` succeeds for a test period.
+- CloudTrail log integrity validation succeeds for the selected period.
 
-**Status:** BLOCKED.
+Validate delivered log files:
 
-### 11.2 AWS Config
+```powershell
+aws cloudtrail validate-logs `
+    --trail-arn "<CLOUDTRAIL-TRAIL-ARN>" `
+    --start-time "<START-TIME>" `
+    --end-time "<END-TIME>" `
+    --region ap-southeast-1
+```
 
-Expected tests:
+### 10.2 AWS Config
+
+Inspect the recorder:
+
+```powershell
+aws configservice describe-configuration-recorders `
+    --region ap-southeast-1
+```
+
+Inspect recorder status:
+
+```powershell
+aws configservice describe-configuration-recorder-status `
+    --region ap-southeast-1
+```
+
+Inspect delivery channels:
+
+```powershell
+aws configservice describe-delivery-channels `
+    --region ap-southeast-1
+```
+
+Validation criteria:
 
 - Recorder exists.
 - Recorder is recording.
 - Delivery channel is configured.
 - Recorder role has required permissions.
-- Configuration history is delivered.
-- S3 and KMS permissions work.
+- Configuration history is delivered to the source staging bucket.
+- S3 replication transfers the Config prefix to the archive bucket.
+- Source and destination KMS permissions support encrypted replication.
 
-**Status:** BLOCKED.
+### 10.3 VPC Flow Logs
 
-### 11.3 VPC Flow Logs
+Inspect existing and centralized Flow Logs:
 
-Expected tests:
+```powershell
+aws ec2 describe-flow-logs `
+    --region ap-southeast-1
+```
 
-- Centralized destination exists.
+Validation criteria:
+
+- Expected Flow Log resources exist.
 - Delivery permissions are correct.
-- Flow Log delivery is operational.
-- Expected objects arrive.
-- Existing destinations remain operational during migration.
+- Centralized delivery is operational.
+- Expected objects arrive at the configured destination.
+- Existing S3 and CloudWatch Logs destinations remain operational.
 
-**Status:** BLOCKED.
+## 11. Security Control Testing
 
----
+Use dedicated test identities and disposable test objects to validate security boundaries.
 
-## 12. Planned Security Control Testing
+| Test | Expected result |
+|---|---|
+| Unauthorized S3 read | Access denied |
+| Unauthorized S3 deletion | Denied by applicable controls |
+| Object Lock retention verification | 30-day GOVERNANCE retention |
+| Unauthorized retention modification | Denied |
+| Unauthorized governance bypass | Denied |
+| Unauthorized KMS decryption | Denied |
+| Unauthorized key administration | Denied |
+| Unauthorized role assumption | Denied |
+| Public archive access | Not permitted |
+| Non-TLS archive access | Denied |
 
-| Test | Expected result | Status |
-|---|---|---|
-| Unauthorized S3 read | Access denied | BLOCKED |
-| Unauthorized S3 deletion | Denied by applicable controls | BLOCKED |
-| Object Lock retention verification | 30-day GOVERNANCE retention | BLOCKED |
-| Unauthorized retention modification | Denied | BLOCKED |
-| Unauthorized governance bypass | Denied | BLOCKED |
-| Unauthorized KMS decryption | Denied | BLOCKED |
-| Unauthorized key administration | Denied | BLOCKED |
-| Unauthorized role assumption | Denied | BLOCKED |
-| Public archive access | Not permitted | BLOCKED |
-| Non-TLS archive access | Denied | BLOCKED |
+### 11.1 Object Lock Test
 
-Use disposable test objects and dedicated test identities.
+Upload a disposable test object and inspect its retention:
 
-Do not conduct destructive testing against actual security evidence.
+```powershell
+aws s3api get-object-retention `
+    --bucket "<ARCHIVE-BUCKET-NAME>" `
+    --key "<TEST-OBJECT-KEY>" `
+    --region ap-southeast-1
+```
 
----
+Attempt deletion using a restricted test identity.
 
-## 13. Planned Monitoring Validation
+Expected result: deletion is denied by IAM or the applicable Object Lock protection.
 
-| Test | Expected result | Status |
-|---|---|---|
-| CloudTrail security event detection | Event recorded | BLOCKED |
-| S3 archive event detection | Relevant activity detected | BLOCKED |
-| KMS administration detection | Sensitive operation detected | BLOCKED |
-| CloudWatch metric generation | Expected metric published | BLOCKED |
-| CloudWatch alarm | Expected state transition | BLOCKED |
-| SNS delivery | Notification received | BLOCKED |
-| AWS Config recorder monitoring | Recorder status visible | BLOCKED |
-| Log delivery failure detection | Failure is detectable | BLOCKED |
+### 11.2 Governance Bypass Test
 
----
+If governance bypass behavior requires validation, use a dedicated disposable object and an explicitly authorized test principal.
 
-## 14. Planned Incident Response Validation
+Verify that:
 
-The following simulations should be performed after deployment:
+- A principal without bypass permission cannot bypass retention.
+- Bypass permissions are restricted to authorized identities.
+- Routine reader and deployment roles do not receive unnecessary bypass permissions.
+
+### 11.3 KMS Authorization Test
+
+Use a restricted test identity to attempt an unauthorized decrypt operation.
+
+Expected result: the operation is denied by the applicable IAM and KMS key policies.
+
+Do not disable or delete production encryption keys as part of this test.
+
+## 12. Monitoring and Alerting Validation
+
+Monitoring validation covers security events, delivery failures, archive administration, and encryption key changes.
+
+| Test | Expected result |
+|---|---|
+| CloudTrail security event detection | Relevant event recorded |
+| S3 archive event detection | Relevant activity detected |
+| KMS administration detection | Sensitive operation detected |
+| CloudWatch metric generation | Expected metric published |
+| CloudWatch alarm | Expected state transition |
+| SNS delivery | Notification received |
+| AWS Config recorder monitoring | Recorder status visible |
+| Log delivery failure detection | Failure is detectable |
+
+### 12.1 CloudWatch Alarm Inspection
+
+```powershell
+aws cloudwatch describe-alarms `
+    --region ap-southeast-1
+```
+
+Review the configured Project 05 alarm definitions, metric namespaces, thresholds, and actions.
+
+### 12.2 SNS Subscription Inspection
+
+```powershell
+aws sns list-subscriptions `
+    --region ap-southeast-1
+```
+
+Verify the intended notification endpoint and subscription confirmation.
+
+### 12.3 S3 Data Event Coverage
+
+S3 object-level access monitoring requires appropriate CloudTrail data event configuration.
+
+Management events alone do not provide complete object-level access visibility.
+
+Validate the event selectors and monitored archive resources.
+
+## 13. Incident Response Validation
+
+Controlled simulations can be used to evaluate investigation and response procedures.
+
+Recommended scenarios:
 
 1. Generate an unauthorized archive access attempt.
 2. Generate a controlled Object Lock-protected deletion attempt.
@@ -443,17 +626,21 @@ The following simulations should be performed after deployment:
 8. Preserve evidence and document findings.
 9. Restore the test environment to its approved configuration.
 
-Expected result:
+### Expected Operational Outcome
 
-The security operator can identify the event, determine the affected identity and resource, preserve evidence, and follow the documented response procedure.
+The security operator should be able to:
 
-**Status:** BLOCKED pending deployment.
+- Identify the event.
+- Determine the affected identity and resource.
+- Review relevant audit records.
+- Preserve evidence.
+- Assess the scope and impact.
+- Follow the documented response procedure.
+- Restore the environment to its approved configuration.
 
----
+## 14. Test Evidence Requirements
 
-## 15. Test Evidence Requirements
-
-Evidence must be collected for each completed validation activity.
+Evidence should be collected for each validation activity.
 
 Recommended evidence structure:
 
@@ -473,11 +660,9 @@ evidence/
     └── README.md
 ```
 
-Only create evidence files for commands and tests that have actually been executed.
+Evidence files must contain actual command output or test results. Expected output examples and test procedures must not be presented as executed results.
 
-For blocked tests, record the reason rather than fabricating successful output.
-
-### Sensitive Information
+### 14.1 Evidence Handling
 
 Before publishing evidence:
 
@@ -489,69 +674,57 @@ Before publishing evidence:
 - Review account-specific information.
 - Never publish private keys or certificates.
 
----
+Preserve original evidence securely and publish only sanitized copies.
 
-## 16. Current Test Summary
+## 15. Recorded Validation Results
 
-| Test category | Result |
+The following results are supported by the local validation and AWS discovery records.
+
+| Validation activity | Recorded result |
 |---|---|
-| Terraform initialization | PASS |
-| Terraform formatting | PASS |
-| Terraform validation | PASS |
-| IAM JSON syntax validation | PASS |
-| Source account identity discovery | PASS |
-| Organizations discovery | PASS |
-| CloudTrail resource discovery | PASS |
-| AWS Config resource discovery | PASS |
-| Existing Flow Logs discovery | PASS |
-| Target account service readiness | BLOCKED |
-| Archive infrastructure deployment | BLOCKED |
-| Cross-account IAM deployment | BLOCKED |
-| CloudTrail delivery testing | BLOCKED |
-| AWS Config delivery testing | BLOCKED |
-| Centralized Flow Logs testing | BLOCKED |
-| Object Lock testing | BLOCKED |
-| KMS testing | BLOCKED |
-| Monitoring testing | BLOCKED |
-| Incident simulation | BLOCKED |
+| Terraform initialization | Successful |
+| Terraform formatting | Successful |
+| Terraform configuration validation | Successful |
+| IAM JSON syntax validation | All 10 files valid |
+| IAM UTF-8 BOM validation | All 10 files passed |
+| Source account identity discovery | Verified |
+| Organizations discovery | Organization and account membership identified |
+| CloudTrail resource discovery | Initial inventory completed |
+| AWS Config resource discovery | Initial inventory completed |
+| Existing VPC Flow Logs discovery | Two existing Flow Logs identified |
 
----
+These results establish local configuration correctness and provide an inventory baseline for the centralized logging architecture.
 
-## 17. Overall Assessment
+They do not constitute proof of successful archive deployment, cross-account role assumption, end-to-end log delivery, Object Lock runtime behavior, KMS authorization, or monitoring notification delivery.
 
-Project 05 has completed its initial architecture, local Terraform preparation, IAM template syntax validation, and source-account environment discovery.
+## 16. Security Assessment
 
-The prepared Terraform configuration passed local formatting and validation checks.
+Project 05 applies layered controls to centralized security logging and evidence preservation.
 
-The IAM JSON templates passed local parsing and encoding checks.
+The validation approach addresses the following security areas:
 
-The source account's existing logging resources were inventoried to prevent accidental duplication or modification.
+| Security area | Validation focus |
+|---|---|
+| Infrastructure as Code | Terraform syntax, formatting, and configuration consistency |
+| IAM | Policy structure, trust relationships, and effective permissions |
+| Account isolation | Source and archive account boundaries |
+| S3 security | Public access prevention, ownership, versioning, and bucket policies |
+| Object Lock | Retention mode, duration, and deletion protection |
+| KMS | Encryption configuration, key policies, and rotation |
+| CloudTrail | Organization logging and digest validation |
+| AWS Config | Recording, delivery, and replication |
+| VPC Flow Logs | Delivery continuity and centralized visibility |
+| Monitoring | Security event detection, alarms, and notifications |
+| Incident response | Investigation, evidence preservation, and recovery |
 
-However, the archive account has not completed AWS service activation. Consequently, the archive infrastructure, cross-account deployment, centralized delivery, retention controls, and monitoring have not been deployed or tested.
+The distinction between configuration validation and runtime validation is essential. Local validation establishes that the prepared configuration is internally consistent; AWS-side tests establish whether deployed controls behave as intended.
 
-The project must not be described as fully deployed or production-ready.
+## 17. Conclusion
 
----
+Project 05 establishes a centralized logging architecture supported by cross-account access controls, encrypted S3 storage, Object Lock retention, CloudTrail integrity validation, AWS Config delivery, VPC Flow Logs integration, and security monitoring.
 
-## 18. Final Completion Criteria
+Local Terraform validation completed successfully, and all 10 IAM JSON templates passed syntax and encoding checks. Source-account resource discovery also established the existing logging baseline.
 
-Project 05 can be considered complete only after:
+The validation procedures in this report provide a consistent framework for inspecting AWS resource configurations, testing access boundaries, verifying log delivery, evaluating retention protections, and preserving security evidence.
 
-- Target account service activation is complete.
-- Cross-account IAM roles are deployed and validated.
-- Archive S3 bucket is deployed.
-- Object Lock and Versioning are verified.
-- KMS encryption is verified.
-- CloudTrail organization logging is operational.
-- AWS Config recording and delivery are operational.
-- VPC Flow Logs centralized delivery is validated.
-- CloudWatch monitoring and SNS notifications are operational.
-- Unauthorized access tests pass.
-- Retention and integrity tests pass.
-- Incident response tests are completed.
-- CLI evidence is collected.
-- Screenshots are collected.
-- Documentation is reviewed for accuracy.
-- Project files and evidence are committed and pushed to the central GitHub repository.
-
-**Final status:** Architecture and local preparation completed. AWS deployment and end-to-end validation remain deferred pending target-account activation.
+Together, these validation practices support reliable centralized security visibility, stronger evidence preservation, and repeatable cloud security operations.

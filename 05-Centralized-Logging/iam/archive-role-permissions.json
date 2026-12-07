@@ -1,89 +1,94 @@
 {
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "CreateProject05ArchiveBucket",
-      "Effect": "Allow",
-      "Action": [
-        "s3:CreateBucket"
-      ],
-      "Resource": "*"
-    },
-    {
-      "Sid": "ManageProject05ArchiveBucket",
-      "Effect": "Allow",
-      "Action": [
-        "s3:GetBucketAcl",
-        "s3:GetBucketLocation",
-        "s3:ListBucket",
-        "s3:GetBucketTagging",
-        "s3:PutBucketTagging",
-        "s3:GetBucketPolicy",
-        "s3:PutBucketPolicy",
-        "s3:DeleteBucketPolicy",
-        "s3:GetBucketPublicAccessBlock",
-        "s3:PutBucketPublicAccessBlock",
-        "s3:GetBucketOwnershipControls",
-        "s3:PutBucketOwnershipControls",
-        "s3:GetBucketVersioning",
-        "s3:PutBucketVersioning",
-        "s3:GetBucketObjectLockConfiguration",
-        "s3:PutBucketObjectLockConfiguration",
-        "s3:GetEncryptionConfiguration",
-        "s3:PutEncryptionConfiguration"
-      ],
-      "Resource": "arn:aws:s3:::centralized-security-log-archive-366554472163-666102402326"
-    },
-    {
-      "Sid": "CreateProject05ArchiveKMSKey",
-      "Effect": "Allow",
-      "Action": [
-        "kms:CreateKey"
-      ],
-      "Resource": "*"
-    },
-    {
-      "Sid": "ManageProject05ArchiveKMSKey",
-      "Effect": "Allow",
-      "Action": [
-        "kms:DescribeKey",
-        "kms:GetKeyPolicy",
-        "kms:PutKeyPolicy",
-        "kms:EnableKeyRotation",
-        "kms:GetKeyRotationStatus",
-        "kms:TagResource",
-        "kms:UntagResource",
-        "kms:ListResourceTags"
-      ],
-      "Resource": "arn:aws:kms:ap-southeast-1:666102402326:key/*"
-    },
-    {
-      "Sid": "ManageProject05ArchiveKMSAlias",
-      "Effect": "Allow",
-      "Action": [
-        "kms:CreateAlias",
-        "kms:UpdateAlias"
-      ],
-      "Resource": [
-        "arn:aws:kms:ap-southeast-1:666102402326:key/*",
-        "arn:aws:kms:ap-southeast-1:666102402326:alias/project05-centralized-log-archive"
-      ]
-    },
-    {
-      "Sid": "DeleteOnlyProject05ArchiveKMSAlias",
-      "Effect": "Allow",
-      "Action": [
-        "kms:DeleteAlias"
-      ],
-      "Resource": "arn:aws:kms:ap-southeast-1:666102402326:alias/project05-centralized-log-archive"
-    },
-    {
-      "Sid": "ListKMSAliasesForTerraform",
-      "Effect": "Allow",
-      "Action": [
-        "kms:ListAliases"
-      ],
-      "Resource": "*"
-    }
-  ]
+    "Version":  "2012-10-17",
+    "Statement":  [
+                      {
+                          "Sid":  "CreateProject05ArchiveBucket",
+                          "Effect":  "Allow",
+                          "Action":  [
+                                         "s3:CreateBucket"
+                                     ],
+                          "Resource":  "arn:aws:s3:::__ARCHIVE_BUCKET_NAME__"
+                      },
+                      {
+                          "Sid":  "ManageProject05ArchiveBucket",
+                          "Effect":  "Allow",
+                          "Action":  [
+                                         "s3:GetBucketAcl",
+                                         "s3:GetBucketLocation",
+                                         "s3:ListBucket",
+                                         "s3:GetBucketTagging",
+                                         "s3:PutBucketTagging",
+                                         "s3:GetBucketPolicy",
+                                         "s3:PutBucketPolicy",
+                                         "s3:DeleteBucketPolicy",
+                                         "s3:GetBucketPublicAccessBlock",
+                                         "s3:PutBucketPublicAccessBlock",
+                                         "s3:GetBucketOwnershipControls",
+                                         "s3:PutBucketOwnershipControls",
+                                         "s3:GetBucketVersioning",
+                                         "s3:PutBucketVersioning",
+                                         "s3:GetBucketObjectLockConfiguration",
+                                         "s3:PutBucketObjectLockConfiguration",
+                                         "s3:GetEncryptionConfiguration",
+                                         "s3:PutEncryptionConfiguration"
+                                     ],
+                          "Resource":  "arn:aws:s3:::__ARCHIVE_BUCKET_NAME__"
+                      },
+                      {
+                          "Sid":  "CreateProject05ArchiveKMSKey",
+                          "Effect":  "Allow",
+                          "Action":  [
+                                         "kms:CreateKey"
+                                     ],
+                          "Resource":  "*",
+                          "Condition":  {
+                                            "StringEquals":  {
+                                                                 "aws:RequestTag/ProjectID":  "05-Centralized-Logging"
+                                                             }
+                                        }
+                      },
+                      {
+                          "Sid":  "ManageProject05ArchiveKMSKey",
+                          "Effect":  "Allow",
+                          "Action":  [
+                                         "kms:DescribeKey",
+                                         "kms:GetKeyPolicy",
+                                         "kms:PutKeyPolicy",
+                                         "kms:EnableKeyRotation",
+                                         "kms:GetKeyRotationStatus",
+                                         "kms:TagResource",
+                                         "kms:UntagResource",
+                                         "kms:ListResourceTags"
+                                     ],
+                          "Resource":  "arn:aws:kms:__AWS_REGION__:__ARCHIVE_ACCOUNT_ID__:key/*"
+                      },
+                      {
+                          "Sid":  "ManageProject05ArchiveKMSAlias",
+                          "Effect":  "Allow",
+                          "Action":  [
+                                         "kms:CreateAlias",
+                                         "kms:UpdateAlias"
+                                     ],
+                          "Resource":  [
+                                           "arn:aws:kms:__AWS_REGION__:__ARCHIVE_ACCOUNT_ID__:key/*",
+                                           "arn:aws:kms:__AWS_REGION__:__ARCHIVE_ACCOUNT_ID__:alias/project05-centralized-log-archive"
+                                       ]
+                      },
+                      {
+                          "Sid":  "DeleteOnlyProject05ArchiveKMSAlias",
+                          "Effect":  "Allow",
+                          "Action":  [
+                                         "kms:DeleteAlias"
+                                     ],
+                          "Resource":  "arn:aws:kms:__AWS_REGION__:__ARCHIVE_ACCOUNT_ID__:alias/project05-centralized-log-archive"
+                      },
+                      {
+                          "Sid":  "ListKMSAliasesForTerraform",
+                          "Effect":  "Allow",
+                          "Action":  [
+                                         "kms:ListAliases"
+                                     ],
+                          "Resource":  "*"
+                      }
+                  ]
 }

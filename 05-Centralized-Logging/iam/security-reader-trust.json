@@ -5,7 +5,7 @@
       "Sid": "AllowProject05SecurityReaderUser",
       "Effect": "Allow",
       "Principal": {
-        "AWS": "arn:aws:iam::366554472163:user/inno-bryan"
+        "AWS": "__SECURITY_READER_PRINCIPAL_ARN__"
       },
       "Action": "sts:AssumeRole"
     }

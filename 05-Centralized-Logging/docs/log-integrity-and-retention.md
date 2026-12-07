@@ -2,11 +2,11 @@
 
 ## 1. Purpose
 
-This document describes the log integrity, retention, and evidence preservation strategy for Project 05 — Secure Logging and Centralized Visibility.
+This document describes the log integrity, retention, and evidence preservation architecture for Project 05 — Secure Logging and Centralized Visibility.
 
 The objective is to protect centralized security logs from unauthorized modification and deletion while maintaining reliable evidence for security investigations, auditing, and incident response.
 
-The design uses multiple AWS security controls:
+The architecture combines multiple AWS security controls:
 
 - Amazon S3 Versioning.
 - Amazon S3 Object Lock.
@@ -16,15 +16,13 @@ The design uses multiple AWS security controls:
 - Least-privilege IAM permissions.
 - Controlled log retention.
 
-**Implementation status:** Retention and integrity controls have been designed and partially prepared in Terraform. The archive account has not been activated for deployment. No Project 05 archive objects currently exist as a result of this project.
-
----
+No single control provides complete protection. The architecture combines storage, identity, encryption, retention, and integrity mechanisms.
 
 ## 2. Log Integrity Objectives
 
 Centralized security logs provide important evidence of AWS activity, network communications, and resource configuration changes.
 
-The integrity strategy aims to:
+The integrity strategy provides the following protections:
 
 1. Prevent unauthorized modification of archived log objects.
 2. Reduce the risk of premature deletion.
@@ -35,32 +33,22 @@ The integrity strategy aims to:
 7. Preserve logs for security investigations.
 8. Maintain a controlled retention policy.
 
-No single control provides complete protection. The architecture combines storage, identity, encryption, and integrity mechanisms.
-
----
+These controls support evidence preservation and improve the reliability of security investigations and audit activities.
 
 ## 3. S3 Versioning
 
-Amazon S3 Versioning is planned for the centralized archive bucket.
+Amazon S3 Versioning is enabled on the centralized archive bucket.
 
 Versioning preserves multiple versions of an object when an object with the same key is uploaded again.
 
-### Security Benefits
+### 3.1 Security Benefits
 
 - Preserves previous object versions.
 - Provides recovery options for overwritten objects.
 - Helps identify changes to archived objects.
 - Supports additional protection when combined with Object Lock.
 
-### Limitation
-
-Versioning alone does not prevent deletion.
-
-A sufficiently privileged principal can permanently delete object versions unless additional retention protections apply.
-
-Therefore, Versioning is combined with S3 Object Lock.
-
-### Planned Configuration
+### 3.2 Configuration
 
 | Setting | Value |
 |---|---|
@@ -69,44 +57,50 @@ Therefore, Versioning is combined with S3 Object Lock.
 | Bucket | Project 05 centralized archive |
 | Ownership | BucketOwnerEnforced |
 
----
+### 3.3 Security Limitation
+
+Versioning alone does not prevent deletion.
+
+A sufficiently privileged principal can permanently delete object versions unless additional retention protections apply.
+
+Therefore, Versioning is combined with S3 Object Lock to protect retained object versions.
 
 ## 4. S3 Object Lock
 
-S3 Object Lock is designed to provide WORM-style protection for archived object versions.
+S3 Object Lock provides WORM-style protection for archived object versions.
 
 WORM means Write Once, Read Many.
 
 Object Lock helps prevent protected object versions from being deleted or modified during their retention period.
 
-### 4.1 Selected Retention Configuration
+### 4.1 Retention Configuration
 
-| Setting | Planned value |
+| Setting | Value |
 |---|---|
 | Object Lock | Enabled |
 | Default retention | 30 days |
 | Retention mode | GOVERNANCE |
 | Scope | Archived object versions |
 
-The project uses GOVERNANCE mode for testing purposes.
+The project uses GOVERNANCE mode for its retention configuration.
 
 ### 4.2 GOVERNANCE Mode
 
 GOVERNANCE mode protects retained object versions from ordinary deletion or alteration.
 
-However, authorized principals with the required permissions can bypass governance retention when explicitly requesting a bypass.
+Authorized principals with the required permissions can explicitly bypass governance retention when making an applicable request.
 
-This provides flexibility for controlled testing and administration.
+This provides flexibility for controlled administration while maintaining protection against ordinary deletion operations.
+
+Governance bypass permissions should be restricted to designated administrators and excluded from routine reader permissions.
 
 ### 4.3 COMPLIANCE Mode
 
 COMPLIANCE mode provides stronger retention protection.
 
-During the retention period, an object version cannot be overwritten or deleted, including by the account root user.
+During the retention period, an object version cannot be overwritten or deleted, including by the AWS account root user. Its retention period cannot be shortened or bypassed.
 
-The retention period cannot be shortened or bypassed.
-
-COMPLIANCE mode is not selected for the current testing configuration.
+COMPLIANCE mode is more restrictive than GOVERNANCE mode and is appropriate when regulatory or organizational requirements demand stronger immutability.
 
 ### 4.4 Important Security Considerations
 
@@ -117,16 +111,14 @@ It does not automatically prevent:
 - Modification of unrelated bucket configuration.
 - Modification of IAM policies by sufficiently privileged administrators.
 - Changes to external monitoring systems.
-- Deletion of the entire AWS account.
+- Deletion or suspension of the AWS account.
 - Unauthorized access through incorrectly configured permissions.
 
-Therefore, Object Lock must be combined with restricted IAM roles, bucket policies, encryption, and monitoring.
-
----
+Object Lock must therefore be combined with restricted IAM roles, bucket policies, encryption, and monitoring.
 
 ## 5. Default Retention Configuration
 
-The Terraform configuration defines:
+The Terraform configuration defines the following retention values:
 
 ```hcl
 object_lock_retention_days = 30
@@ -141,29 +133,27 @@ The default retention setting does not retroactively establish retention for eve
 
 Existing object versions must be reviewed separately if the archive is populated before retention configuration is finalized.
 
----
-
 ## 6. AWS KMS Encryption
 
-The archive is designed to use server-side encryption with AWS KMS.
+The archive uses server-side encryption with AWS KMS.
 
-Planned encryption configuration:
+The encryption architecture incorporates:
 
 - Customer-managed KMS key.
 - Dedicated Project 05 key alias.
 - Automatic key rotation.
 - S3 default SSE-KMS encryption.
-- S3 Bucket Keys enabled.
+- S3 Bucket Keys.
 
-### Security Benefits
+### 6.1 Security Benefits
 
 - Protects log data at rest.
 - Provides centralized key administration.
 - Restricts decryption through IAM and KMS key policies.
 - Allows approved security readers to decrypt authorized archive objects.
-- Supports auditability of key usage through AWS logging services.
+- Supports auditing of key usage through AWS logging services.
 
-### Key Protection
+### 6.2 Key Protection
 
 The KMS key is protected through:
 
@@ -173,11 +163,13 @@ The KMS key is protected through:
 - Controlled key deletion scheduling.
 - Automatic key rotation.
 
-The KMS key must not be deleted while archived objects still depend on it.
+The source AWS Config staging bucket uses a separate customer-managed KMS key.
 
-Deleting or disabling the key can make encrypted log data inaccessible.
+The source and archive keys maintain separate encryption and administration boundaries. The S3 replication role receives the required source-key decryption and destination-key encryption permissions.
 
----
+The archive KMS key must not be deleted while archived objects depend on it.
+
+Disabling or deleting the key can make encrypted log data inaccessible.
 
 ## 7. CloudTrail Log File Integrity Validation
 
@@ -191,29 +183,25 @@ The validation process uses cryptographic hashing and digital signatures to help
 
 CloudTrail log file integrity validation helps establish confidence in the authenticity and integrity of delivered CloudTrail log files.
 
-It is useful for:
+It supports:
 
 - Security investigations.
 - Audit evidence.
-- Detecting unexpected modification.
-- Detecting missing log files.
-- Supporting forensic review.
+- Detection of unexpected modification.
+- Detection of missing log files.
+- Forensic review.
 
-### 7.2 Planned Configuration
+### 7.2 Trail Configuration
 
-The intended CloudTrail trail should enable log file validation.
-
-The relevant trail configuration setting is:
+The CloudTrail trail enables log file validation through the following configuration:
 
 ```text
 EnableLogFileValidation = true
 ```
 
-This configuration has not yet been deployed.
-
 ### 7.3 Validation Procedure
 
-After CloudTrail deployment and log delivery, use the AWS CLI validation operation:
+Use the AWS CLI validation operation to inspect a selected CloudTrail log period:
 
 ```powershell
 aws cloudtrail validate-logs `
@@ -233,95 +221,91 @@ Review the validation results for:
 - Modified log files.
 - Invalid digest signatures.
 
-A successful validation provides evidence for the specified period. It does not prove that every AWS event was captured or that the original log source was complete.
-
----
+A successful validation provides integrity evidence for the specified period. It does not prove that every expected AWS event was generated or captured.
 
 ## 8. Log Storage Structure
 
-The centralized archive is intended to use AWS service delivery prefixes.
+The centralized archive uses AWS service delivery prefixes.
 
-Examples of expected S3 object prefixes include:
+Examples of the archive object prefixes include:
 
-### CloudTrail Account Logs
-
-```text
-AWSLogs/366554472163/CloudTrail/
-```
-
-### CloudTrail Organization Logs
+### 8.1 CloudTrail Account Logs
 
 ```text
-AWSLogs/o-vdb7sab3n4/
+AWSLogs/<SOURCE_ACCOUNT_ID>/CloudTrail/
 ```
 
-### AWS Config Logs
+### 8.2 CloudTrail Organization Logs
 
 ```text
-AWSLogs/366554472163/Config/
+AWSLogs/<ORGANIZATION_ID>/
 ```
 
-### VPC Flow Logs
+### 8.3 AWS Config Logs
 
-The exact Flow Logs object prefix depends on the configured delivery format and destination structure.
+```text
+AWSLogs/<SOURCE_ACCOUNT_ID>/Config/
+```
 
-These paths describe the intended archive layout. They are not confirmation that objects have been delivered.
+### 8.4 VPC Flow Logs
 
----
+The exact VPC Flow Logs object prefix depends on the configured delivery format and destination structure.
+
+These prefixes provide a logical organization of archived security records and support resource-specific investigation.
 
 ## 9. Retention and Lifecycle Strategy
 
-The current archive design uses a 30-day default Object Lock retention period in GOVERNANCE mode.
+The archive uses a 30-day default Object Lock retention period in GOVERNANCE mode.
 
 S3 lifecycle management must be designed around the retention policy.
 
-### Retention Considerations
+### 9.1 Retention Considerations
 
 - Lifecycle expiration must not be treated as a method to bypass Object Lock.
 - Protected object versions cannot be permanently deleted before their retention expires.
 - Noncurrent object versions require separate lifecycle consideration.
 - Lifecycle policies must not undermine the required investigation and audit retention period.
-- Retention requirements should be reviewed before enabling expiration rules.
+- Retention requirements must be reviewed before enabling expiration rules.
 
-No archive lifecycle expiration rule has been implemented in the current Terraform configuration.
+No automatic archive lifecycle expiration rule is defined in the current Terraform configuration.
 
-The existing source-account Flow Logs bucket has its own 90-day lifecycle rule. That existing configuration is separate and must remain unchanged during Project 05 preparation.
-
----
+The existing source-account Flow Logs bucket has a separate 90-day lifecycle rule. That configuration is independent of the centralized archive retention policy and remains unchanged.
 
 ## 10. Access Control and Evidence Preservation
 
-The archive reader role is intended to retrieve approved logs without having archive administration permissions.
+The archive reader role retrieves approved logs without archive administration permissions.
 
-The archive deployment role is intended to manage approved infrastructure resources.
+The archive deployment role manages approved infrastructure resources.
 
 These responsibilities are separated to reduce the risk of an investigator unintentionally modifying archived evidence.
 
-### Reader Restrictions
+### 10.1 Reader Restrictions
 
-The archive reader must not be able to:
+The archive reader role is restricted from:
 
-- Delete archived objects.
-- Change Object Lock retention.
-- Modify bucket policies.
-- Modify bucket encryption.
-- Modify KMS key policies.
-- Disable key rotation.
-- Schedule key deletion.
+- Deleting archived objects.
+- Changing Object Lock retention.
+- Modifying bucket policies.
+- Modifying bucket encryption.
+- Modifying KMS key policies.
+- Disabling key rotation.
+- Scheduling KMS key deletion.
 
-### Administrative Restrictions
+Reader permissions are limited to the required archive prefixes and read operations.
 
-Archive administration should be limited to the dedicated deployment role and authorized archive account administrators.
+### 10.2 Administrative Restrictions
 
-Sensitive administrative actions should be monitored and reviewed.
+Archive administration is limited to the dedicated deployment role and authorized archive account administrators.
 
----
+Sensitive administrative actions are subject to monitoring and review.
 
-## 11. Integrity and Retention Validation Plan
+Governance bypass permissions are not included in routine archive reader permissions.
 
-After deployment, perform the following tests.
+## 11. Integrity and Retention Validation Procedures
 
-### S3 Versioning
+The following AWS CLI procedures provide a consistent method for inspecting archive integrity and retention controls.
+
+### 11.1 S3 Versioning
 
 Verify the bucket versioning status:
 
@@ -331,7 +315,11 @@ aws s3api get-bucket-versioning `
     --region ap-southeast-1
 ```
 
-### Object Lock Configuration
+Expected configuration:
+
+- Versioning status is `Enabled`.
+
+### 11.2 Object Lock Configuration
 
 Verify Object Lock:
 
@@ -341,9 +329,15 @@ aws s3api get-object-lock-configuration `
     --region ap-southeast-1
 ```
 
-### Object Retention
+Expected configuration:
 
-After a test object has been delivered, inspect its retention:
+- Object Lock is enabled.
+- Default retention is 30 days.
+- Retention mode is `GOVERNANCE`.
+
+### 11.3 Object Retention
+
+After an object has been delivered, inspect its retention:
 
 ```powershell
 aws s3api get-object-retention `
@@ -352,7 +346,9 @@ aws s3api get-object-retention `
     --region ap-southeast-1
 ```
 
-### Default Encryption
+Verify the retention mode and retain-until date.
+
+### 11.4 Default Encryption
 
 Verify bucket encryption:
 
@@ -362,7 +358,9 @@ aws s3api get-bucket-encryption `
     --region ap-southeast-1
 ```
 
-### CloudTrail Integrity
+Verify that the default encryption configuration uses the designated archive KMS key and SSE-KMS.
+
+### 11.5 CloudTrail Integrity
 
 Validate the relevant CloudTrail log period:
 
@@ -374,17 +372,19 @@ aws cloudtrail validate-logs `
     --region ap-southeast-1
 ```
 
-### Unauthorized Deletion Test
+Review the validation output for missing or modified log files and invalid digest signatures.
 
-Using a restricted test identity, attempt an unauthorized deletion of a protected test object version.
+### 11.6 Unauthorized Deletion Test
+
+Use a restricted test identity to attempt deletion of a protected test object version.
 
 Expected result:
 
 - The operation is denied by IAM or the applicable S3 retention control.
 
-Do not use production evidence objects for destructive testing.
+Do not use protected production evidence objects for destructive testing.
 
-### Governance Bypass Test
+### 11.7 GOVERNANCE Bypass Test
 
 If a bypass test is required, use a dedicated disposable test object and an explicitly authorized test principal.
 
@@ -392,11 +392,9 @@ Do not grant routine deployment or reader roles unnecessary governance bypass pe
 
 Record the test result and preserve the associated audit evidence.
 
----
-
 ## 12. Operational Limitations
 
-The following limitations must be considered:
+The following limitations are considered in the integrity and retention design:
 
 1. Object Lock retention does not guarantee that the source generated every expected event.
 2. Versioning alone does not prevent permanent deletion.
@@ -406,23 +404,32 @@ The following limitations must be considered:
 6. Incorrect bucket policies can prevent legitimate log delivery.
 7. Lifecycle rules must be reviewed against retention requirements.
 8. Archive access must remain restricted even when logs are retained.
+9. Replication failures can affect the availability of centralized Config records.
+10. Object Lock retention and KMS encryption provide different protections and must be managed independently.
 
 A complete integrity strategy requires both preventive and detective controls.
 
----
+## 13. Security Outcomes
 
-## 13. Completion Criteria
+| Security area | Outcome |
+|---|---|
+| S3 Versioning | Preserves previous object versions |
+| Object Lock | Protects retained object versions against ordinary deletion |
+| GOVERNANCE retention | Provides configurable retention with controlled bypass |
+| KMS encryption | Protects archived log data at rest |
+| Key administration | Restricts sensitive encryption operations |
+| CloudTrail integrity validation | Helps detect missing or modified delivered log files |
+| IAM separation | Separates archive reading from administration |
+| Bucket policies | Restricts access and enforces secure transport |
+| Lifecycle controls | Keeps object expiration behavior aligned with retention requirements |
+| Replication | Supports cross-account preservation of AWS Config records |
 
-Log integrity and retention controls will be considered validated after:
+## 14. Conclusion
 
-- Archive bucket Object Lock is enabled.
-- Versioning is enabled.
-- Default retention is verified.
-- SSE-KMS encryption is verified.
-- KMS key rotation is verified.
-- CloudTrail log file validation is enabled.
-- CloudTrail digest validation succeeds for a test period.
-- Unauthorized deletion attempts are denied.
-- Reader access is confirmed to be read-only.
-- Retention behavior is documented.
-- CLI evidence and screenshots are collected.
+Project 05 uses layered integrity and retention controls to protect centralized AWS security logs.
+
+Amazon S3 Versioning preserves object versions, while Object Lock provides retention protection. AWS KMS encrypts staging and archive data using separate customer-managed keys.
+
+CloudTrail log file integrity validation supports verification of delivered audit records. Dedicated IAM roles and restricted bucket policies separate archive administration from security investigation access.
+
+Together, these controls strengthen evidence preservation, support forensic investigations, and improve the reliability of centralized security logging.

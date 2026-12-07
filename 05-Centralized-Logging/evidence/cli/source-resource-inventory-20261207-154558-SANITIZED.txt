@@ -1,0 +1,72 @@
+====================================================================
+              AWS CLOUD SECURITY ENGINEERING PORTFOLIO
+                    PROJECT 05 - CENTRALIZED LOGGING
+                  SOURCE RESOURCE INVENTORY
+====================================================================
+
+CAPTURE TIME : 2026-12-07 15:45:58
+AWS ACCOUNT  : [REDACTED-ACCOUNT-ID]
+AWS REGION   : ap-southeast-1
+OPERATION    : Read-only resource discovery
+
+--------------------------------------------------------------------
+IDENTITY DISCOVERY
+--------------------------------------------------------------------
+Command exit : 0
+Response:
+{    "UserId": "[REDACTED-IAM-USER-ID]",    "Account": "[REDACTED-ACCOUNT-ID]",    "Arn": "[REDACTED-IAM-ARN]}
+
+--------------------------------------------------------------------
+S3 BUCKET INVENTORY
+--------------------------------------------------------------------
+Matching buckets : 0
+Command exit     : 0
+AWS response:
+[]
+Expected archive bucket : centralized-security-log-archive-[REDACTED-ACCOUNT-ID]-[REDACTED-ACCOUNT-ID]
+Expected staging bucket : centralized-config-staging-[REDACTED-ACCOUNT-ID]-ap-southeast-1
+
+--------------------------------------------------------------------
+IAM ROLE INVENTORY
+--------------------------------------------------------------------
+Matching Project05 roles : 0
+Command exit             : 0
+AWS response:
+[]
+
+--------------------------------------------------------------------
+KMS ALIAS INVENTORY
+--------------------------------------------------------------------
+Matching aliases : 0
+Command exit     : 0
+AWS response:
+[]
+
+--------------------------------------------------------------------
+CONFIG STAGING BUCKET CHECK
+--------------------------------------------------------------------
+Bucket checked : centralized-config-staging-[REDACTED-ACCOUNT-ID]-ap-southeast-1
+Head-bucket exit code : 254
+Command output:
+AWS CLI response: An error occurred (404) when calling the HeadBucket operation: Not Found
+
+Interpretation: exit 0 indicates accessible. A non-zero result may indicate absence or access denial.
+
+--------------------------------------------------------------------
+INVENTORY SUMMARY
+--------------------------------------------------------------------
+Matching S3 buckets : 0
+Project05 IAM roles : 0
+Matching KMS aliases: 0
+Identity command    : Exit 0
+S3 inventory        : Exit 0
+IAM inventory       : Exit 0
+KMS inventory       : Exit 0
+Combined CLI exits  : 0
+
+NOTE
+This is source-account inventory evidence only.
+No AWS resources are created, modified, or deleted by these checks.
+Target-account resources are not assessed by this inventory.
+
+====================================================================

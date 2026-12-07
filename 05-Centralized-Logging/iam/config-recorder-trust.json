@@ -10,10 +10,10 @@
       "Action": "sts:AssumeRole",
       "Condition": {
         "StringEquals": {
-          "aws:SourceAccount": "366554472163"
+          "aws:SourceAccount": "${source_account_id}"
         },
         "ArnLike": {
-          "aws:SourceArn": "arn:aws:config:ap-southeast-1:366554472163:*"
+          "aws:SourceArn": "arn:aws:config:${aws_region}:${source_account_id}:*"
         }
       }
     }

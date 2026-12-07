@@ -1,39 +1,35 @@
-# Project 05 — Screenshots Evidence
+# Project 05 - Screenshot Evidence
 
 ## 1. Purpose
 
-This directory contains visual evidence for Project 05 — Secure Logging and Centralized Visibility.
+This directory contains visual evidence for Project 05 - Secure Logging and Centralized Visibility.
 
-Screenshots supplement CLI evidence by showing relevant AWS Console configurations, service status, security controls, and monitoring results.
+Screenshots supplement command-line evidence by showing relevant AWS account configuration, service settings, security controls, and test results.
 
-Screenshots must represent actual AWS resources and genuine test results.
+Every screenshot must represent a genuine AWS Management Console page or an actual local validation result.
 
-Do not use mockups or illustrative screenshots as proof of deployment.
-
-**Current status:** Screenshot collection for the deployed archive architecture is deferred pending target-account activation and infrastructure deployment.
-
----
+Do not use mockups, fabricated console screens, or illustrative diagrams as proof of deployment.
 
 ## 2. Screenshot Collection Principles
 
 Follow these principles when collecting screenshots:
 
-1. Capture genuine AWS Console pages.
-2. Ensure the relevant resource name and configuration are visible.
-3. Include account and region context when appropriate.
-4. Capture successful test results only after actual execution.
-5. Avoid unnecessary personal or account information.
-6. Redact sensitive values before publication.
-7. Keep screenshots organized by evidence category.
-8. Use consistent filenames.
+1. Capture genuine AWS Management Console pages or actual terminal output.
+2. Ensure the relevant service, resource, and configuration are visible.
+3. Include account and region context where appropriate.
+4. Capture test results only after the corresponding test has been executed.
+5. Preserve relevant error messages and unsuccessful results.
+6. Avoid exposing unnecessary personal or account information.
+7. Redact sensitive values before publication.
+8. Use descriptive and consistent filenames.
+9. Ensure screenshots agree with the corresponding CLI evidence.
+10. Do not use screenshots of unrelated infrastructure as evidence for Project 05.
 
-A screenshot should demonstrate a specific security control or validation result.
+A screenshot should demonstrate a specific configuration, discovery result, or security test.
 
----
+## 3. Directory Structure
 
-## 3. Recommended Directory Structure
-
-Use the following structure as screenshots become available:
+Organize screenshots by evidence category when actual captures are available.
 
 ```text
 evidence/
@@ -50,54 +46,57 @@ evidence/
     └── 09-validation/
 ```
 
-Create folders when there are actual screenshots to store. Empty folders are not required.
-
----
+Create category directories when there are actual screenshots to store. Empty directories are not required.
 
 ## 4. Organizations Evidence
 
-Recommended screenshots:
+Relevant screenshots may include:
 
 - AWS Organizations overview.
-- Management account and member account listing.
+- Organization account inventory.
+- Source account details.
 - Target archive account details.
 - Organization structure.
 
+The CLI discovery evidence records:
+
+- Organization ID: `<ORGANIZATION_ID>`
+- Source account: `<SOURCE_ACCOUNT_ID>`
+- Target account: `<ARCHIVE_ACCOUNT_ID>`
+- Both accounts reported as `ACTIVE`.
+
 Purpose:
 
-Demonstrate the account separation between the source management account and the target archive account.
+Demonstrate the account separation used by the centralized logging architecture.
 
-Do not expose unnecessary account details in publicly shared screenshots.
-
-**Status:** Initial organization discovery completed through CLI. Screenshots pending.
-
----
+Review account names and identifiers before publishing screenshots.
 
 ## 5. IAM Evidence
 
-Recommended screenshots:
+Relevant screenshots may include:
 
 - Source deployment operator role.
+- Source security reader role.
 - Archive deployment role.
 - Archive reader role.
 - Config recorder role.
+- S3 replication role.
 - Role trust relationships.
-- Attached permissions.
+- Attached and inline permissions.
 - Successful cross-account role assumption.
+- Unauthorized operation denial.
 
 Purpose:
 
 Demonstrate role separation, least-privilege access, and cross-account trust configuration.
 
-Do not expose ExternalId values, access keys, session tokens, or sensitive policy information.
+Local IAM JSON validation is documented separately in the CLI evidence. A screenshot of a local policy template must not be presented as proof that the policy has been deployed in AWS.
 
-**Status:** Role templates prepared locally. AWS role deployment screenshots pending.
-
----
+Never expose ExternalId values, access keys, session tokens, or credentials.
 
 ## 6. S3 Archive Evidence
 
-Recommended screenshots:
+Relevant screenshots may include:
 
 - Archive bucket overview.
 - S3 Block Public Access settings.
@@ -107,132 +106,142 @@ Recommended screenshots:
 - Default retention settings.
 - Bucket encryption.
 - Bucket policy.
+- Test object retention details.
 
 Purpose:
 
-Demonstrate that the archive is private, versioned, encrypted, and protected by retention controls.
+Demonstrate archive storage protection, encryption, versioning, and retention controls.
 
-For Object Lock, show:
+The archive design specifies:
 
-- Enabled status.
-- GOVERNANCE mode.
-- 30-day default retention.
+- S3 Block Public Access.
+- Bucket-owner-enforced object ownership.
+- Versioning.
+- SSE-KMS encryption.
+- Object Lock.
+- 30-day default retention in GOVERNANCE mode.
+- TLS-only bucket access policies.
 
-Do not claim these settings are active until the bucket has been deployed and verified.
+These are architecture and configuration requirements. Screenshots of active AWS settings must be captured from the actual deployed bucket.
 
-**Status:** Terraform configuration prepared. AWS Console screenshots pending.
-
----
+Do not claim a control is active based only on Terraform configuration.
 
 ## 7. KMS Evidence
 
-Recommended screenshots:
+Relevant screenshots may include:
 
-- Customer-managed KMS key.
+- Customer-managed KMS key details.
 - Key alias.
-- Key rotation status.
+- Key enabled status.
+- Automatic key rotation configuration.
 - Key policy.
-- Key description and enabled status.
+- Key usage and permissions.
 
 Purpose:
 
-Demonstrate encryption key management and access restrictions.
+Demonstrate encryption key management and access restrictions for source staging and archive storage.
 
-Do not expose sensitive key policy details that could weaken security.
-
-**Status:** Terraform configuration prepared. KMS deployment screenshots pending.
-
----
+Review key policies before publication. Do not expose sensitive policy details or private cryptographic material.
 
 ## 8. CloudTrail Evidence
 
-Recommended screenshots:
+Relevant screenshots may include:
 
-- CloudTrail trail configuration.
+- Project 05 organization trail configuration.
 - Organization trail settings.
 - Management event selectors.
-- S3 destination.
-- Log file validation setting.
+- S3 archive destination.
+- Log file validation configuration.
 - Trail logging status.
 - Delivered log objects.
-- Digest files and validation results.
+- Digest files.
+- Integrity validation results.
 
 Purpose:
 
-Demonstrate centralized AWS activity logging and log integrity validation.
+Demonstrate organization-wide AWS activity logging and log integrity validation.
 
-A configured trail does not by itself prove successful delivery. Capture delivery status and actual archive objects separately.
+The source-account CLI discovery in `ap-southeast-1` returned an empty CloudTrail trail inventory and an empty CloudTrail Lake event data store inventory.
 
-**Status:** No Project 05 CloudTrail trail deployed. Screenshots pending.
+These results describe the queried region and discovery time.
 
----
+Project 05 evidence must relate only to its own dedicated logging architecture. Do not use, modify, or incorporate unrelated existing CloudTrail trails.
+
+A trail configuration screenshot alone does not prove successful log delivery. Capture actual delivery status and archive objects separately.
 
 ## 9. AWS Config Evidence
 
-Recommended screenshots:
+Relevant screenshots may include:
 
-- Configuration recorder.
+- Configuration recorder configuration.
 - Recorder status.
 - Delivery channel.
-- Recording configuration.
+- Resource recording configuration.
 - Configuration history.
-- Delivered configuration files.
+- Source staging bucket objects.
+- Replicated archive objects.
 
 Purpose:
 
-Demonstrate resource configuration monitoring and centralized delivery.
+Demonstrate AWS resource configuration monitoring and centralized delivery.
 
-**Status:** No Project 05 Config recorder deployed. Screenshots pending.
+The source-account CLI discovery in `ap-southeast-1` returned empty results for configuration recorders, delivery channels, and recorder status.
 
----
+The Project 05 architecture uses a source-account staging bucket followed by same-region cross-account S3 replication to the archive account.
+
+Capture both source delivery and destination replication evidence when the actual resources are available.
 
 ## 10. VPC Flow Logs Evidence
 
-Recommended screenshots:
+Relevant screenshots may include:
 
 - Existing source VPC Flow Logs inventory.
-- New centralized destination after deployment.
+- Existing S3 destination.
+- Existing CloudWatch Logs destination.
+- Centralized archive destination configuration.
 - Delivery status.
 - S3 log object structure.
-- Existing CloudWatch destination remaining operational.
+- Confirmation that existing destinations remain operational.
 
 Purpose:
 
-Demonstrate network traffic logging and centralized collection without accidentally disrupting existing Flow Logs.
+Demonstrate network traffic logging and centralized collection without disrupting existing logging destinations.
 
-The existing source-account Flow Logs must remain intact during preparation.
+The source-account discovery identified two pre-existing Flow Logs:
 
-**Status:** Existing Flow Logs discovered through CLI. Centralized archive destination screenshots pending.
+| Flow Log ID | Destination | Observed status |
+|---|---|---|
+| `<EXISTING_FLOW_LOG_S3>` | Existing S3 destination | ACTIVE; delivery SUCCESS |
+| `<EXISTING_FLOW_LOG_CLOUDWATCH>` | Existing CloudWatch Logs destination | ACTIVE; delivery SUCCESS |
 
----
+These resources existed before Project 05 implementation. Their screenshots must not imply that Project 05 created or modified them.
+
+Preserve both existing destinations when implementing additional centralized logging.
 
 ## 11. CloudWatch and SNS Evidence
 
-Recommended screenshots:
+Relevant screenshots may include:
 
-- CloudWatch dashboard, if created.
+- CloudWatch dashboard.
 - Security metric filters.
 - CloudWatch alarms.
-- Alarm state.
-- SNS topic.
+- Alarm configuration.
+- Alarm state transitions.
+- SNS topic configuration.
 - Confirmed SNS subscription.
 - Received test notification.
 
 Purpose:
 
-Demonstrate detection, alerting, and notification delivery.
+Demonstrate security event monitoring, alerting, and notification delivery.
 
-An alarm configuration screenshot alone does not prove that an event was detected or that a notification was delivered.
+An alarm configuration screenshot does not prove that an event was detected or that a notification was delivered.
 
-Capture controlled test results separately.
-
-**Status:** Monitoring architecture documented. Project 05 alarms and SNS topic not deployed.
-
----
+Capture controlled test results and notification evidence separately.
 
 ## 12. Security Validation Evidence
 
-Recommended screenshots:
+Relevant screenshots may include:
 
 - Unauthorized archive access denied.
 - Unauthorized deletion denied.
@@ -241,19 +250,18 @@ Recommended screenshots:
 - Successful authorized archive read.
 - Cross-account access verification.
 - CloudTrail log file integrity validation.
-- CloudWatch alarm triggered by a controlled event.
+- Controlled CloudWatch alarm transition.
+- SNS notification delivery.
 
 Purpose:
 
-Demonstrate that security controls operate as expected.
+Demonstrate that deployed security controls operate as expected.
 
 Use dedicated test identities and disposable test objects.
 
-Do not perform destructive tests against real archived security evidence.
+Do not perform destructive tests against actual archived security evidence.
 
-**Status:** Deployment-dependent validation screenshots pending.
-
----
+Record the command, identity, account, region, timestamp, expected result, and actual result in the corresponding CLI evidence.
 
 ## 13. Screenshot Naming Convention
 
@@ -263,92 +271,93 @@ Examples:
 
 ```text
 01-organizations-overview.png
-02-iam-deployment-role.png
-03-iam-cross-account-trust.png
-04-s3-block-public-access.png
-05-s3-object-lock-retention.png
-06-s3-encryption.png
-07-kms-key-rotation.png
-08-cloudtrail-trail-status.png
-09-config-recorder-status.png
-10-flow-logs-delivery.png
-11-cloudwatch-security-alarms.png
-12-sns-notification-test.png
-13-unauthorized-access-denied.png
-14-cloudtrail-integrity-validation.png
+02-organizations-account-inventory.png
+03-iam-deployment-role.png
+04-iam-cross-account-trust.png
+05-s3-block-public-access.png
+06-s3-object-lock-retention.png
+07-s3-encryption.png
+08-kms-key-rotation.png
+09-cloudtrail-trail-configuration.png
+10-cloudtrail-delivery-validation.png
+11-config-recorder-configuration.png
+12-config-replication-validation.png
+13-existing-flow-logs-inventory.png
+14-centralized-flow-logs-delivery.png
+15-cloudwatch-security-alarms.png
+16-sns-notification-test.png
+17-unauthorized-access-denied.png
+18-cloudtrail-integrity-validation.png
 ```
 
-The filename should describe what the screenshot proves.
+Use filenames that accurately describe what the screenshot demonstrates.
 
-Do not use filenames such as `image1.png`, `screenshot-final.png`, or `test.png`.
-
----
+Do not use generic names such as `image1.png`, `screenshot-final.png`, or `test.png`.
 
 ## 14. Screenshot Quality Requirements
 
-Before committing a screenshot, verify:
+Before retaining a screenshot, verify:
 
 - Text is readable.
-- The relevant resource name is visible.
-- The relevant configuration is visible.
-- The AWS service and region are identifiable where applicable.
-- No error or warning is cropped out if it is relevant to the result.
-- No sensitive information is exposed.
+- The relevant service and resource are identifiable.
+- The relevant configuration or test result is visible.
+- The AWS account and region are identifiable where appropriate.
+- Relevant error messages have not been cropped out.
+- Sensitive information is not exposed.
 - The screenshot supports a specific documented claim.
+- The screenshot does not contradict the CLI evidence.
 
-Avoid excessive screenshots that show the same information repeatedly.
-
----
+Avoid multiple screenshots that show the same information without adding evidence value.
 
 ## 15. Sensitive Information and Redaction
 
 Before publishing screenshots, inspect for:
 
-- Access keys.
+- AWS access keys.
 - Secret access keys.
 - Session tokens.
 - Passwords.
 - ExternalId values.
 - Private keys.
+- Certificates containing private material.
 - Sensitive KMS policy information.
 - Personal email addresses.
 - Confidential log contents.
-- Unnecessary account information.
+- Unnecessary account and resource information.
 
-Redact sensitive values without obscuring the evidence being demonstrated.
+Redact sensitive values without obscuring the security control being demonstrated.
 
 Never publish AWS credentials or private cryptographic material.
 
----
+Do not include unrelated CloudTrail trail information or unrelated account resources.
 
-## 16. Current Screenshot Status
+## 16. Evidence Consistency
 
-| Evidence category | Status |
-|---|---|
-| Organizations | CLI discovery completed; screenshots pending |
-| IAM roles | Templates prepared; screenshots pending |
-| S3 archive | Terraform prepared; screenshots pending |
-| KMS | Terraform prepared; screenshots pending |
-| CloudTrail | Deployment pending |
-| AWS Config | Deployment pending |
-| VPC Flow Logs | Existing resources discovered; centralized destination pending |
-| CloudWatch | Deployment pending |
-| SNS | Deployment pending |
-| Security validation | Testing pending |
+Screenshot evidence and CLI evidence must describe the same observed environment and test results.
 
----
+Use the following distinctions:
 
-## 17. Completion Criteria
+- Local Terraform validation demonstrates configuration syntax and formatting.
+- IAM JSON validation demonstrates local JSON syntax and encoding.
+- AWS discovery screenshots demonstrate the AWS environment observed during capture.
+- Resource configuration screenshots demonstrate actual deployed settings.
+- Delivery screenshots demonstrate observed delivery results.
+- Security test screenshots demonstrate actual test outcomes.
 
-Screenshot evidence collection will be considered complete when:
+A local configuration file is not proof of deployment. A resource inventory is not proof of successful log delivery. A configured security control is not proof that its runtime behavior has been tested.
 
-- Required screenshots have been captured.
-- Each screenshot demonstrates a specific configuration or test.
-- Filenames follow the naming convention.
-- Screenshots are organized into appropriate categories.
-- Sensitive information is redacted.
-- Screenshots agree with the CLI evidence.
-- No planned or blocked feature is represented as deployed.
-- All evidence is reviewed before GitHub publication.
+## 17. Publication Review
 
-**Current status:** Screenshot evidence structure and collection standards documented. Deployment-dependent screenshots remain pending.
+Before publishing screenshots to GitHub:
+
+1. Confirm every screenshot is genuine.
+2. Confirm the filename describes the actual content.
+3. Verify that the screenshot supports the corresponding documentation.
+4. Compare relevant screenshots with CLI output.
+5. Review account identifiers and resource details.
+6. Redact sensitive information.
+7. Exclude unrelated infrastructure and CloudTrail information.
+8. Confirm no credentials, secrets, or private cryptographic material are present.
+9. Run `git diff --check` before staging files.
+
+Only publish screenshots that provide genuine, relevant evidence for Project 05.

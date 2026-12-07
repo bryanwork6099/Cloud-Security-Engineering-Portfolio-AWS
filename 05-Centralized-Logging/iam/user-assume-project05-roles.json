@@ -5,13 +5,13 @@
       "Sid": "AssumeProject05DeploymentOperatorRole",
       "Effect": "Allow",
       "Action": "sts:AssumeRole",
-      "Resource": "arn:aws:iam::366554472163:role/Project05-DeploymentOperatorRole"
+      "Resource": "arn:aws:iam::__SOURCE_ACCOUNT_ID__:role/Project05-DeploymentOperatorRole"
     },
     {
       "Sid": "AssumeProject05SecurityReaderRole",
       "Effect": "Allow",
       "Action": "sts:AssumeRole",
-      "Resource": "arn:aws:iam::366554472163:role/Project05-SecurityReaderRole"
+      "Resource": "arn:aws:iam::__SOURCE_ACCOUNT_ID__:role/Project05-SecurityReaderRole"
     }
   ]
 }

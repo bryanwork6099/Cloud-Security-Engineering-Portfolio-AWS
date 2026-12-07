@@ -7,13 +7,11 @@ variable "aws_region" {
 variable "source_account_id" {
   description = "AWS management/source account ID."
   type        = string
-  default     = "366554472163"
 }
 
 variable "archive_account_id" {
   description = "AWS log archive account ID."
   type        = string
-  default     = "666102402326"
 }
 
 variable "archive_role_name" {
@@ -65,11 +63,16 @@ variable "enable_cross_region_replication" {
 variable "organization_id" {
   description = "AWS Organizations ID used to scope organization CloudTrail delivery."
   type        = string
-  default     = "o-vdb7sab3n4"
 }
 
 variable "config_recorder_role_name" {
   description = "Name of the source-account AWS Config recorder IAM role."
   type        = string
   default     = "Project05-ConfigRecorderRole"
+}
+
+variable "config_staging_bucket_name" {
+  description = "Globally unique name for the source-account AWS Config staging bucket. Leave empty until deployment is approved."
+  type        = string
+  default     = ""
 }

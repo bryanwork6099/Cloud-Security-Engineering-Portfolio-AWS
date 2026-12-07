@@ -4,208 +4,232 @@
 
 This directory contains command-line evidence for Project 05 — Secure Logging and Centralized Visibility.
 
-The evidence demonstrates infrastructure preparation, AWS environment discovery, configuration validation, security control verification, and operational testing.
+The evidence records local infrastructure configuration validation, IAM JSON validation, AWS Organizations discovery, source-account environment discovery, and existing logging resources.
 
-Evidence must represent commands that were actually executed and their genuine output.
-
-Do not create fabricated command output or represent planned tests as completed.
-
----
+All evidence must represent commands that were actually executed and their genuine output. Do not fabricate command output or represent proposed architecture, planned tests, or unexecuted operations as completed.
 
 ## 2. Evidence Collection Principles
 
 Follow these principles when collecting CLI evidence:
 
-1. Capture the complete command and relevant output.
+1. Capture the command and relevant output.
 2. Include the date and time of the test.
 3. Record the AWS account and region where relevant.
 4. Verify the AWS identity before administrative operations.
-5. Preserve error messages when they explain a blocked test.
-6. Redact sensitive information before publishing.
-7. Keep evidence files organized by test category.
-8. Distinguish local validation from live AWS validation.
+5. Preserve error messages and command exit codes.
+6. Redact sensitive information before publication.
+7. Organize evidence by capture date and test category.
+8. Distinguish local configuration validation from live AWS validation.
+9. Do not modify existing AWS resources during read-only evidence collection.
+10. Keep unrelated infrastructure and logging resources outside this project's evidence.
 
-### Evidence Status
+### Test result definitions
 
-| Status | Meaning |
+| Result | Meaning |
 |---|---|
-| PASS | Command executed and expected result verified |
-| FAIL | Command executed but expected result was not achieved |
-| BLOCKED | Test could not proceed because a prerequisite was unavailable |
-| PENDING | Test has not been executed |
+| PASS | The command executed and the expected result was verified |
+| FAIL | The command executed but the expected result was not achieved |
+| BLOCKED | A test was attempted but could not proceed because a prerequisite or permission was unavailable |
+| NOT RUN | The test has not been executed |
 
----
+A successful command exit code does not automatically mean the underlying security control has passed. Interpret the actual output against the test objective.
 
 ## 3. Directory Structure
 
-Recommended evidence structure:
+Evidence is organized into timestamped capture directories.
 
 ```text
 evidence/
 └── cli/
     ├── README.md
-    ├── terraform-validation.txt
-    ├── iam-json-validation.txt
-    ├── aws-environment-discovery.txt
-    ├── archive-validation.txt
-    ├── iam-validation.txt
-    ├── log-delivery-validation.txt
-    ├── retention-validation.txt
-    └── monitoring-validation.txt
+    └── run-20261207-150931/
+        ├── terraform-validation.txt
+        ├── iam-json-validation.txt
+        ├── aws-environment-discovery.txt
+        └── source-project05-resource-inventory.txt
 ```
 
-Create each evidence file when the corresponding commands have actually been executed.
+Additional evidence files should be added only after their corresponding commands have actually been executed.
 
 Do not create empty files merely to make the directory appear complete.
 
----
+Do not include unrelated CloudTrail trail discovery output in the published Project 05 evidence.
 
-## 4. Local Terraform Validation Evidence
+## 4. Local Terraform Validation
 
-File:
-
-```text
-terraform-validation.txt
-```
-
-Capture the output from:
-
-```powershell
-terraform init -backend=false
-terraform fmt -check -recursive
-terraform validate
-```
-
-Include:
-
-- Terraform version.
-- AWS provider version.
-- Initialization result.
-- Formatting result.
-- Validation result.
-- Date of validation.
-
-These checks demonstrate local configuration validity, not successful AWS deployment.
-
-Do not include Terraform state files or sensitive variable files.
-
----
-
-## 5. IAM JSON Validation Evidence
-
-File:
+Evidence file:
 
 ```text
-iam-json-validation.txt
+run-20261207-150931/terraform-validation.txt
 ```
 
-Capture the validation results for all Project 05 IAM JSON templates.
+The captured validation includes:
 
-Include:
+- Terraform version: `1.17.2`
+- AWS provider: `hashicorp/aws v5.100.0`
+- Terraform formatting check
+- Terraform configuration validation
 
-- Number of JSON files checked.
-- JSON parsing result.
-- UTF-8 encoding result.
-- UTF-8 BOM check.
-- Any validation errors.
+Captured results:
 
-Previously recorded local validation result:
+- `terraform fmt -check -recursive`: exit code `0`
+- `terraform validate`: exit code `0`
+- Terraform reported: `Success! The configuration is valid.`
 
-```text
-ValidJson all True
-NoUtf8Bom all True
-Total JSON files: 11
-```
+These results establish successful local formatting and configuration validation.
 
-This is local syntax and encoding validation only.
+They do not establish successful AWS deployment, provider API acceptance, resource creation, service integration, or runtime behavior.
 
-It does not establish that AWS IAM accepts or successfully deploys every policy.
-
----
-
-## 6. AWS Environment Discovery Evidence
-
-File:
-
-```text
-aws-environment-discovery.txt
-```
-
-Capture relevant source-account discovery output.
+The captured evidence does not include a Terraform initialization result. If initialization is performed as a separate validation step, capture its actual output in a subsequent evidence record.
 
 Recommended commands:
 
-### Identity
-
 ```powershell
-aws sts get-caller-identity
+terraform -chdir=terraform version
+terraform -chdir=terraform fmt -check -recursive
+terraform -chdir=terraform validate
 ```
 
-### Organizations
+For an offline backend-independent initialization check, use:
 
 ```powershell
-aws organizations describe-organization
-aws organizations list-accounts
-aws organizations list-aws-service-access-for-organization
+terraform -chdir=terraform init -backend=false
 ```
+
+Do not include Terraform state files, sensitive variable files, or credentials in published evidence.
+
+## 5. IAM JSON Validation
+
+Evidence file:
+
+```text
+run-20261207-150931/iam-json-validation.txt
+```
+
+The captured local validation covers the Project 05 IAM policy and trust JSON files.
+
+Recorded results:
+
+| Check | Result |
+|---|---:|
+| Total JSON files | 10 |
+| Valid JSON files | 10 |
+| Files without UTF-8 BOM | 10 |
+| JSON parsing errors | 0 |
+
+All 10 files passed JSON syntax validation and were checked for the absence of a UTF-8 BOM.
+
+This is local syntax and encoding validation only. It does not establish that AWS IAM accepts the policies, that the trust relationships work, or that role assumption and permissions behave as intended.
+
+## 6. AWS Environment Discovery
+
+Evidence file:
+
+```text
+run-20261207-150931/aws-environment-discovery.txt
+```
+
+The source-account discovery records the AWS identity, default region, Organizations information, CloudTrail inventory in the project region, AWS Config resources, and existing VPC Flow Logs.
+
+### Verified AWS identity
+
+```text
+Account: <SOURCE_ACCOUNT_ID>
+IAM identity: <DEPLOYMENT_IAM_USERNAME>
+Default region: ap-southeast-1
+```
+
+### AWS Organizations
+
+The captured output identifies:
+
+- Organization ID: `<ORGANIZATION_ID>`
+- Feature set: `ALL`
+- Source account: `<SOURCE_ACCOUNT_ID>`
+- Target account: `<ARCHIVE_ACCOUNT_ID>`
+- Both accounts were reported as `ACTIVE`.
+
+The Organizations service-access query returned no enabled service principals.
 
 ### CloudTrail
 
-```powershell
-aws cloudtrail describe-trails `
-    --include-shadow-trails `
-    --region ap-southeast-1
+The CloudTrail inventory query in `ap-southeast-1` returned an empty trail list.
 
-aws cloudtrail list-event-data-stores `
-    --region ap-southeast-1
-```
+The CloudTrail Lake event data store query in `ap-southeast-1` also returned an empty list.
+
+These results describe the queried project region only. They do not establish that CloudTrail resources are absent from every AWS region.
+
+Project 05 must use its own dedicated organization-wide CloudTrail architecture. Unrelated existing CloudTrail trails must not be used, modified, or incorporated into this project's implementation or evidence.
 
 ### AWS Config
 
-```powershell
-aws configservice describe-configuration-recorders `
-    --region ap-southeast-1
+The following queries returned empty results in `ap-southeast-1`:
 
-aws configservice describe-delivery-channels `
-    --region ap-southeast-1
+- Configuration recorders
+- Delivery channels
+- Configuration recorder status
 
-aws configservice describe-configuration-recorder-status `
-    --region ap-southeast-1
+These results establish the observed source-account baseline at the time of capture.
+
+### Existing VPC Flow Logs
+
+Two existing VPC Flow Logs were returned:
+
+| Flow Log ID | Destination type | Flow Log status | Delivery status |
+|---|---|---|---|
+| `<EXISTING_FLOW_LOG_S3>` | S3 | ACTIVE | SUCCESS |
+| `<EXISTING_FLOW_LOG_CLOUDWATCH>` | CloudWatch Logs | ACTIVE | SUCCESS |
+
+Both records refer to an existing VPC.
+
+These are pre-existing environment resources. Project 05 evidence must not imply that this project created or modified them.
+
+Preserve their existing destinations when implementing any additional Flow Logs integration.
+
+## 7. Project 05 Source Resource Inventory
+
+Evidence file:
+
+```text
+run-20261207-150931/source-project05-resource-inventory.txt
 ```
 
-### VPC Flow Logs
+The source-account inventory queried the expected Project 05 resource names.
 
-```powershell
-aws ec2 describe-flow-logs `
-    --region ap-southeast-1
-```
+Captured results:
 
-These commands document the source-account baseline and existing resources.
+| Resource lookup | Observed result |
+|---|---|
+| Project 05 archive and Config staging bucket name matches | No matches returned |
+| Expected Config staging bucket | `404 Not Found` |
+| `Project05-*` IAM roles | No matches returned |
+| Project 05 / centralized KMS aliases in `ap-southeast-1` | No matches returned |
 
-Do not modify existing logging resources during evidence collection.
+The Config staging bucket lookup returned exit code `254`. This is a failed resource lookup, not a successful bucket validation.
 
----
+The inventory is limited to the source account and the specified names and region. It does not establish the state of the target archive account.
 
-## 7. Archive Validation Evidence
+## 8. Archive Validation
 
-File:
+Recommended evidence filename:
 
 ```text
 archive-validation.txt
 ```
 
-This file will be populated after the target archive account is activated and the archive infrastructure is deployed.
+Run archive validation only after the actual archive bucket has been provisioned and its account and region have been confirmed.
 
 Recommended checks include:
 
-- S3 bucket existence.
-- Public Access Block configuration.
-- Bucket ownership controls.
-- Bucket policy.
-- Bucket encryption.
-- Versioning.
-- Object Lock configuration.
-- Object retention.
+- S3 bucket existence
+- Public Access Block configuration
+- Bucket ownership controls
+- Bucket policy
+- Bucket encryption
+- Versioning
+- Object Lock configuration
+- Default retention configuration
+- Test object retention
 
 Example commands:
 
@@ -231,35 +255,33 @@ aws s3api get-bucket-encryption `
     --region ap-southeast-1
 ```
 
-Replace placeholders only after the actual resource identifiers are available.
+Use actual resource identifiers only after verifying them. Do not treat a successful bucket lookup as proof that all archive security controls are configured correctly.
 
----
+## 9. IAM Deployment and Cross-Account Validation
 
-## 8. IAM Validation Evidence
-
-File:
+Recommended evidence filename:
 
 ```text
 iam-validation.txt
 ```
 
-After role deployment, collect evidence for:
+After the relevant roles have been deployed, collect evidence for:
 
-- Source deployment operator role.
-- Archive deployment role.
-- Archive reader role.
-- Config recorder role.
-- Trust policies.
-- Attached and inline permissions.
-- Cross-account role assumption.
-- Resulting AWS identities.
-- Unauthorized operation denials.
+- Source deployment operator role
+- Source security reader role
+- Archive deployment role
+- Archive reader role
+- Config recorder role
+- S3 replication role
+- Trust policies
+- Attached and inline permissions
+- Cross-account role assumption
+- Resulting AWS identities
+- Expected unauthorized operation denials
 
 Recommended commands:
 
 ```powershell
-aws sts get-caller-identity
-
 aws iam get-role `
     --role-name "<ROLE-NAME>"
 
@@ -270,35 +292,30 @@ aws iam list-role-policies `
     --role-name "<ROLE-NAME>"
 ```
 
-For cross-account operations, record the assumed role identity using:
+For cross-account role assumption, record the resulting identity:
 
 ```powershell
 aws sts get-caller-identity
 ```
 
-Never publish ExternalId values, access keys, secret keys, or session tokens.
+Never publish ExternalId values, access keys, secret keys, session tokens, or other credentials.
 
----
+## 10. Log Delivery Validation
 
-## 9. Log Delivery Evidence
-
-File:
+Recommended evidence filename:
 
 ```text
 log-delivery-validation.txt
 ```
 
-After deployment, capture:
+After deployment, capture actual service configuration and delivery results.
 
 ### CloudTrail
 
 ```powershell
 aws cloudtrail describe-trails `
-    --include-shadow-trails `
     --region ap-southeast-1
-```
 
-```powershell
 aws cloudtrail get-trail-status `
     --name "<TRAIL-NAME>" `
     --region ap-southeast-1
@@ -318,15 +335,21 @@ aws ec2 describe-flow-logs `
     --region ap-southeast-1
 ```
 
-Record delivery status, errors, and evidence that expected log objects arrived.
+For each service, record:
 
-Do not claim successful delivery based solely on a resource existing.
+- Actual resource configuration
+- Delivery status
+- Delivery errors
+- Evidence that expected log objects arrived in the intended destination
+- Relevant timestamps
 
----
+Do not claim successful delivery based solely on the existence of a resource.
 
-## 10. Retention and Integrity Evidence
+The Project 05 Config architecture uses a source staging bucket and cross-account replication to the archive destination. Validate both the source delivery and the replication result.
 
-File:
+## 11. Retention and Integrity Validation
+
+Recommended evidence filename:
 
 ```text
 retention-validation.txt
@@ -334,16 +357,16 @@ retention-validation.txt
 
 Capture:
 
-- Versioning status.
-- Object Lock configuration.
-- Default retention.
-- Test object retention.
-- KMS encryption configuration.
-- KMS rotation status.
-- CloudTrail log file validation configuration.
-- CloudTrail digest validation output.
+- Bucket versioning status
+- Object Lock configuration
+- Default retention configuration
+- Test object retention
+- KMS encryption configuration
+- KMS key rotation status
+- CloudTrail log file validation configuration
+- CloudTrail digest validation output
 
-Example:
+Example CloudTrail integrity validation:
 
 ```powershell
 aws cloudtrail validate-logs `
@@ -353,30 +376,28 @@ aws cloudtrail validate-logs `
     --region ap-southeast-1
 ```
 
-Use a controlled test object for deletion and retention tests.
+Use controlled test objects for retention and deletion tests. Never perform destructive tests against actual security evidence.
 
-Never perform destructive tests against actual security evidence.
+For Object Lock, document the configured retention mode and period. Governance mode must not be described as equivalent to Compliance mode.
 
----
+## 12. Monitoring Validation
 
-## 11. Monitoring Evidence
-
-File:
+Recommended evidence filename:
 
 ```text
 monitoring-validation.txt
 ```
 
-After deployment, collect:
+After monitoring resources have been deployed, collect:
 
-- CloudWatch metric filters.
-- CloudWatch metrics.
-- Alarm configuration.
-- Alarm state.
-- SNS topic configuration.
-- SNS subscription confirmation.
-- Controlled event detection results.
-- Notification delivery results.
+- CloudWatch metric filters
+- CloudWatch metrics
+- Alarm configuration
+- Alarm state
+- SNS topic configuration
+- SNS subscription confirmation
+- Controlled event detection results
+- Notification delivery results
 
 Recommended commands:
 
@@ -394,21 +415,19 @@ aws sns list-subscriptions `
     --region ap-southeast-1
 ```
 
-Record actual alarm transitions and notification results.
+Record actual alarm transitions and notification results. A configured alarm does not by itself prove that an event was detected or a notification was delivered.
 
----
+## 13. Evidence Record Format
 
-## 12. Evidence Formatting
-
-For each test, use a consistent format:
+Use a consistent structure for each test:
 
 ```text
 Project: 05 - Centralized Logging
 Test: <TEST NAME>
-Date: <DATE AND TIME>
+Date: <DATE AND TIME WITH TIMEZONE>
 Account: <ACCOUNT ID>
-Region: ap-southeast-1
-Status: PASS / FAIL / BLOCKED / PENDING
+Region: <AWS REGION>
+Status: PASS / FAIL / BLOCKED / NOT RUN
 
 Command:
 <COMMAND EXECUTED>
@@ -425,64 +444,42 @@ Notes:
 
 Use timestamps with the appropriate timezone.
 
-Do not alter command output in a way that changes its meaning.
+Preserve command output and exit codes. Redact sensitive values without changing the meaning of the results.
 
-Redact sensitive values while preserving the information needed to understand the result.
-
----
-
-## 13. Sensitive Information Handling
+## 14. Sensitive Information Handling
 
 Before committing evidence to GitHub, inspect all files for:
 
-- AWS access keys.
-- Secret access keys.
-- Session tokens.
-- Passwords.
-- ExternalId values.
-- Private keys.
-- Certificates containing private material.
-- Sensitive account configuration.
-- Confidential security log contents.
+- AWS access keys
+- Secret access keys
+- Session tokens
+- Passwords
+- ExternalId values
+- Private keys
+- Certificates containing private material
+- Sensitive account configuration
+- Confidential security log contents
 
 Never publish credentials or secrets.
 
-Account IDs, resource identifiers, and public architecture details should still be reviewed before publication.
+Account IDs, resource identifiers, ARNs, account names, and architecture details must be reviewed before publication.
 
-The `.gitignore` file must remain configured to exclude credential files, sensitive local configuration, private keys, and Terraform state.
+The `.gitignore` file must exclude credential files, sensitive local configuration, private keys, and Terraform state.
 
----
+Do not include unrelated CloudTrail trails, their destinations, or unrelated account resources in Project 05's published evidence.
 
-## 14. Current Evidence Status
+## 15. Evidence Review
 
-| Evidence category | Status |
-|---|---|
-| Terraform validation | Available |
-| IAM JSON validation | Available |
-| Source environment discovery | Available |
-| Archive validation | BLOCKED |
-| IAM deployment validation | BLOCKED |
-| Cross-account validation | BLOCKED |
-| Log delivery validation | BLOCKED |
-| Retention validation | BLOCKED |
-| CloudTrail integrity validation | BLOCKED |
-| Monitoring validation | BLOCKED |
+Before publishing:
 
-The blocked tests depend on target-account service activation and subsequent infrastructure deployment.
+1. Confirm every evidence file corresponds to a command that was actually executed.
+2. Check command exit codes and output.
+3. Distinguish successful local validation from live AWS validation.
+4. Ensure empty results and failed lookups are accurately described.
+5. Verify that existing VPC Flow Logs are not represented as newly created.
+6. Exclude unrelated CloudTrail trail information.
+7. Review account and resource identifiers for disclosure.
+8. Confirm no credentials, secrets, or Terraform state are included.
+9. Run `git diff --check` before staging the evidence.
 
----
-
-## 15. Completion Criteria
-
-CLI evidence collection will be considered complete when:
-
-- All executed tests have recorded outputs.
-- Each result has a clear status.
-- Successful deployment checks are supported by actual AWS CLI output.
-- Security tests include expected and actual results.
-- Blocked tests have documented reasons.
-- Sensitive information has been redacted.
-- Evidence files are reviewed before GitHub publication.
-- No credentials or Terraform state are included in the repository.
-
-**Current status:** Local validation and source-account discovery evidence are available. Deployment-dependent CLI evidence remains pending.
+The evidence set should provide a reproducible record of the commands executed and the environment observed, without implying that unexecuted deployment or runtime tests succeeded.

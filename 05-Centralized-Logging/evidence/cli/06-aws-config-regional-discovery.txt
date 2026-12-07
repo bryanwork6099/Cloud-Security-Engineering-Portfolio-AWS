@@ -1,0 +1,76 @@
+﻿====================================================================
+PROJECT 05 - CENTRALIZED LOGGING
+AWS CONFIG REGIONAL DISCOVERY
+====================================================================
+
+CAPTURE TIME : 2026-12-07 15:49:30
+AWS REGION   : ap-southeast-1
+SERVICE      : AWS Config
+SCOPE        : Regional discovery in the configured AWS account
+
+--------------------------------------------------------------------
+1. CONFIGURATION RECORDERS
+--------------------------------------------------------------------
+
+COMMAND:
+aws configservice describe-configuration-recorders --region ap-southeast-1
+
+RESULT:
+[]
+
+EXIT CODE: 0
+
+--------------------------------------------------------------------
+2. DELIVERY CHANNELS
+--------------------------------------------------------------------
+
+COMMAND:
+aws configservice describe-delivery-channels --region ap-southeast-1
+
+RESULT:
+[]
+
+EXIT CODE: 0
+
+--------------------------------------------------------------------
+3. CONFIGURATION RECORDER STATUS
+--------------------------------------------------------------------
+
+COMMAND:
+aws configservice describe-configuration-recorder-status --region ap-southeast-1
+
+RESULT:
+[]
+
+EXIT CODE: 0
+
+--------------------------------------------------------------------
+4. DISCOVERY SUMMARY
+--------------------------------------------------------------------
+
+Configuration recorders found : 0
+Delivery channels found       : 0
+Recorder status entries       : 0
+
+OVERALL RESULT: PASS
+All three AWS Config discovery commands completed successfully.
+No AWS Config recorders or delivery channels were returned in this
+regional discovery.
+
+--------------------------------------------------------------------
+5. EVIDENCE SCOPE
+--------------------------------------------------------------------
+
+This report documents read-only AWS Config discovery in
+ap-southeast-1.
+
+An empty result indicates that the queried AWS Config resources were
+not returned in this region at the time of capture.
+
+This is discovery evidence only. It does not demonstrate that the
+Project 05 centralized logging architecture has been deployed or
+that AWS Config recording and delivery are operational.
+
+====================================================================
+END OF EVIDENCE REPORT
+====================================================================

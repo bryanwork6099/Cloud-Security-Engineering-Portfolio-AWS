@@ -8,7 +8,7 @@ The portfolio demonstrates practical implementation, security validation, techni
 
 Each project is maintained in its own directory and includes relevant documentation, architecture diagrams, deployment or configuration code, and validation evidence where applicable.
 
-The projects are developed and published incrementally. Each project is implemented, validated, documented, and published before moving on to the next.
+Projects are developed and published incrementally. Each project is completed, validated, documented, and published before work begins on the next.
 
 ## Projects
 
@@ -18,7 +18,7 @@ The projects are developed and published incrementally. Each project is implemen
 | 02 | [VPC Infrastructure as Code](./02-VPC-Infrastructure-as-Code/) | Segmented AWS network architecture using Terraform, private workloads, security groups, network ACLs, RDS, and centralized VPC Flow Logs. | Completed and published |
 | 03 | [CI/CD Security Pipeline](./03-CICD-Security-Pipeline/) | Secure build and deployment workflows, automated security scanning, and pipeline protection. | Completed and published |
 | 04 | [Cloud Security Audit](./04-Cloud-Security-Audit/) | AWS configuration assessment, security posture review, Prowler findings, and independent CLI validation. | Completed and published |
-| 05 | [Centralized Logging](./05-Centralized-Logging/) | Centralized collection, retention, integrity, and monitoring of AWS security logs using a cross-account archive architecture. | Architecture and Terraform preparation published; AWS deployment pending |
+| 05 | [Centralized Logging](./05-Centralized-Logging/) | Centralized collection, retention, integrity, and monitoring of AWS security logs using a cross-account archive architecture. | Architecture, Terraform configuration, documentation, and local validation completed and published |
 | 06 | Break-Glass Access | Emergency access design, controlled privilege escalation, and access auditing. | Planned |
 | 07 | Secrets Management | Secure storage, access control, rotation, and management of application secrets. | Planned |
 | 08 | Threat Modeling and Risk Analysis | Cloud threat modeling, attack surfaces, trust boundaries, and risk mitigation. | Planned |
@@ -34,7 +34,7 @@ Completed projects aim to include the following materials where applicable:
 - **Architecture:** Diagrams showing AWS services, network flows, and trust boundaries.
 - **Infrastructure as Code:** Terraform configurations and reusable modules where appropriate.
 - **Scripts:** Deployment, configuration, verification, and cleanup scripts where applicable.
-- **CLI Evidence:** Sanitized AWS CLI output demonstrating deployed configurations and validation results.
+- **CLI Evidence:** Sanitized AWS CLI output demonstrating configurations and validation results.
 - **Screenshots:** Supporting visual evidence from the AWS Console and command-line validation.
 - **Security Documentation:** Threat models, implementation decisions, cost considerations, and operational guidance.
 
@@ -46,7 +46,7 @@ Security is a core consideration throughout this portfolio.
 - Account identifiers, IAM identities, resource identifiers, IP addresses, DNS names, and sensitive configuration values are redacted from published evidence where appropriate.
 - Terraform state files, execution plans, local variable files, and temporary request payloads are excluded from version control.
 - Source code and evidence are reviewed for exposed secrets before publication.
-- AWS resources are deployed with consideration for least privilege, network segmentation, encryption, logging, and monitoring.
+- AWS resources are designed and configured with consideration for least privilege, network segmentation, encryption, logging, and monitoring.
 - Resource costs and cleanup implications are documented for projects that use billable AWS services.
 - Raw assessment reports and sensitive local configuration files are excluded from public repositories.
 

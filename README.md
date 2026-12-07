@@ -18,7 +18,7 @@ Projects are developed and published incrementally. Each project is completed, v
 | 02 | [VPC Infrastructure as Code](./02-VPC-Infrastructure-as-Code/) | Segmented AWS network architecture using Terraform, private workloads, security groups, network ACLs, RDS, and centralized VPC Flow Logs. | Completed and published |
 | 03 | [CI/CD Security Pipeline](./03-CICD-Security-Pipeline/) | Secure build and deployment workflows, automated security scanning, and pipeline protection. | Completed and published |
 | 04 | [Cloud Security Audit](./04-Cloud-Security-Audit/) | AWS configuration assessment, security posture review, Prowler findings, and independent CLI validation. | Completed and published |
-| 05 | [Centralized Logging](./05-Centralized-Logging/) | Centralized collection, retention, integrity, and monitoring of AWS security logs using a cross-account archive architecture. | Architecture, Terraform configuration, documentation, and local validation completed and published |
+| 05 | [Centralized Logging](./05-Centralized-Logging/) | Centralized collection, retention, integrity, and monitoring of AWS security logs using a cross-account archive architecture. | Completed and published |
 | 06 | Break-Glass Access | Emergency access design, controlled privilege escalation, and access auditing. | Planned |
 | 07 | Secrets Management | Secure storage, access control, rotation, and management of application secrets. | Planned |
 | 08 | Threat Modeling and Risk Analysis | Cloud threat modeling, attack surfaces, trust boundaries, and risk mitigation. | Planned |

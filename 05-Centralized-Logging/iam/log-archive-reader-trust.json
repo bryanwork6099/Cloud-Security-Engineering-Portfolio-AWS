@@ -1,0 +1,18 @@
+{
+    "Version":  "2012-10-17",
+    "Statement":  [
+                      {
+                          "Effect":  "Allow",
+                          "Sid":  "TrustProject05SecurityReader",
+                          "Principal":  {
+                                            "AWS":  "arn:aws:iam::366554472163:role/Project05-SecurityReaderRole"
+                                        },
+                          "Condition":  {
+                                            "StringEquals":  {
+                                                                 "sts:ExternalId":  "REPLACE-WITH-PROJECT05-READER-EXTERNAL-ID"
+                                                             }
+                                        },
+                          "Action":  "sts:AssumeRole"
+                      }
+                  ]
+}

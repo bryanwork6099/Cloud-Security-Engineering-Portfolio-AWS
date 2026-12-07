@@ -1,0 +1,13 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AllowProject05DeploymentUser",
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::366554472163:user/inno-bryan"
+      },
+      "Action": "sts:AssumeRole"
+    }
+  ]
+}

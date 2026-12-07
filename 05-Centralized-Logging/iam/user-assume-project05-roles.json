@@ -1,0 +1,17 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "AssumeProject05DeploymentOperatorRole",
+      "Effect": "Allow",
+      "Action": "sts:AssumeRole",
+      "Resource": "arn:aws:iam::366554472163:role/Project05-DeploymentOperatorRole"
+    },
+    {
+      "Sid": "AssumeProject05SecurityReaderRole",
+      "Effect": "Allow",
+      "Action": "sts:AssumeRole",
+      "Resource": "arn:aws:iam::366554472163:role/Project05-SecurityReaderRole"
+    }
+  ]
+}

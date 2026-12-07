@@ -1,0 +1,49 @@
+{
+    "Version":  "2012-10-17",
+    "Statement":  [
+                      {
+                          "Effect":  "Allow",
+                          "Sid":  "ListApprovedLogPrefixes",
+                          "Resource":  "arn:aws:s3:::centralized-security-log-archive-366554472163-666102402326",
+                          "Condition":  {
+                                            "StringLike":  {
+                                                               "s3:prefix":  [
+                                                                                 "AWSLogs/366554472163/",
+                                                                                 "AWSLogs/366554472163/*",
+                                                                                 "AWSLogs/o-vdb7sab3n4/",
+                                                                                 "AWSLogs/o-vdb7sab3n4/*"
+                                                                             ]
+                                                           }
+                                        },
+                          "Action":  [
+                                         "s3:ListBucket"
+                                     ]
+                      },
+                      {
+                          "Effect":  "Allow",
+                          "Sid":  "ReadManagementAndOrganizationLogs",
+                          "Resource":  [
+                                           "arn:aws:s3:::centralized-security-log-archive-366554472163-666102402326/AWSLogs/366554472163/*",
+                                           "arn:aws:s3:::centralized-security-log-archive-366554472163-666102402326/AWSLogs/o-vdb7sab3n4/*"
+                                       ],
+                          "Action":  [
+                                         "s3:GetObject",
+                                         "s3:GetObjectVersion"
+                                     ]
+                      },
+                      {
+                          "Effect":  "Allow",
+                          "Sid":  "DecryptArchiveObjectsThroughS3Only",
+                          "Resource":  "arn:aws:kms:ap-southeast-1:666102402326:key/REPLACE-WITH-PROJECT05-KMS-KEY-ID",
+                          "Condition":  {
+                                            "StringEquals":  {
+                                                                 "kms:ViaService":  "s3.ap-southeast-1.amazonaws.com",
+                                                                 "kms:EncryptionContext:aws:s3:arn":  "arn:aws:s3:::centralized-security-log-archive-366554472163-666102402326"
+                                                             }
+                                        },
+                          "Action":  [
+                                         "kms:Decrypt"
+                                     ]
+                      }
+                  ]
+}

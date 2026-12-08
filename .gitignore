@@ -12,11 +12,21 @@ config
 .env
 .env.*
 !.env.example
+
+# Ignore sensitive names globally
 *secret*
 *credentials*
 *token*
 *external-id*
 *external_id*
+
+# Allow Project 07 source, documentation, Terraform and evidence
+!07-Secrets-Management/
+!07-Secrets-Management/**
+
+# Keep Project 07 deployment artifacts private
+07-Secrets-Management/rotation-lambda.zip
+07-Secrets-Management/.rotation-package-temp/
 
 # Private keys and certificates
 *.crt
@@ -54,6 +64,7 @@ build/
 Thumbs.db
 .vscode/
 .idea/
+
 # Pytest
 .pytest_cache/
 

@@ -1,0 +1,61 @@
+data "aws_caller_identity" "current" {}
+
+data "aws_partition" "current" {}
+
+resource "aws_kms_key" "project07_secrets" {
+  description             = "Customer-managed encryption key for Project 07 Secrets Management"
+  enable_key_rotation     = true
+  deletion_window_in_days = 30
+  key_usage               = "ENCRYPT_DECRYPT"
+  customer_master_key_spec = "SYMMETRIC_DEFAULT"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+
+    Statement = [
+      {
+        Sid    = "EnableAccountIAMPolicies"
+        Effect = "Allow"
+
+        Principal = {
+          AWS = "arn:${data.aws_partition.current.partition}:iam::${data.aws_caller_identity.current.account_id}:root"
+        }
+
+        Action   = "kms:*"
+        Resource = "*"
+      },
+      {
+        Sid    = "AllowSecretsManagerServiceUse"
+        Effect = "Allow"
+
+        Principal = {
+          Service = "secretsmanager.amazonaws.com"
+        }
+
+        Action = [
+          "kms:Decrypt",
+          "kms:GenerateDataKey",
+          "kms:DescribeKey"
+        ]
+
+        Resource = "*"
+
+        Condition = {
+          StringEquals = {
+            "kms:CallerAccount" = data.aws_caller_identity.current.account_id
+          }
+        }
+      }
+    ]
+  })
+
+  tags = {
+    Name    = "project07-secrets-key"
+    Purpose = "SecretsManagerEncryption"
+  }
+}
+
+resource "aws_kms_alias" "project07_secrets" {
+  name          = var.kms_alias_name
+  target_key_id = aws_kms_key.project07_secrets.key_id
+}

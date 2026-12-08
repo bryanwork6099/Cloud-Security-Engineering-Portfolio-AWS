@@ -1,0 +1,27 @@
+﻿{
+    "Role":  {
+                 "Path":  "/",
+                 "RoleName":  "Project07-Secrets-Rotation-Role",
+                 "RoleId":  "AROAVKWCZL3RSC23LBG4Z",
+                 "Arn":  "arn:aws:iam::<AWS_ACCOUNT_ID>:role/Project07-Secrets-Rotation-Role",
+                 "CreateDate":  "2026-12-08T07:15:02+00:00",
+                 "AssumeRolePolicyDocument":  {
+                                                  "Version":  "2012-10-17",
+                                                  "Statement":  [
+                                                                    {
+                                                                        "Effect":  "Allow",
+                                                                        "Principal":  {
+                                                                                          "Service":  "lambda.amazonaws.com"
+                                                                                      },
+                                                                        "Action":  "sts:AssumeRole"
+                                                                    }
+                                                                ]
+                                              },
+                 "Description":  "Least-privilege execution role for Project 07 Secrets Manager rotation Lambda",
+                 "MaxSessionDuration":  3600,
+                 "RoleLastUsed":  {
+                                      "LastUsedDate":  "2026-12-08T07:49:08+00:00",
+                                      "Region":  "ap-southeast-1"
+                                  }
+             }
+}

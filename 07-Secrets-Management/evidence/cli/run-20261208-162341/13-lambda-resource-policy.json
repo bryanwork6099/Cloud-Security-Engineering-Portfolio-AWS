@@ -1,0 +1,4 @@
+﻿{
+    "Policy":  "{\"Version\":\"2012-10-17\",\"Id\":\"default\",\"Statement\":[{\"Sid\":\"AllowSecretsManagerInvoke\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"secretsmanager.amazonaws.com\"},\"Action\":\"lambda:InvokeFunction\",\"Resource\":\"arn:aws:lambda:ap-southeast-1:<AWS_ACCOUNT_ID>:function:Project07-Secrets-Rotation\",\"Condition\":{\"StringEquals\":{\"AWS:SourceAccount\":\"<AWS_ACCOUNT_ID>\"},\"ArnLike\":{\"AWS:SourceArn\":\"arn:aws:secretsmanager:ap-southeast-1:<AWS_ACCOUNT_ID>:secret:project07/app/database/credentials-NrDrjv\"}}}]}",
+    "RevisionId":  "b96b24c4-3c1e-4b30-8921-ca50ecb72c60"
+}

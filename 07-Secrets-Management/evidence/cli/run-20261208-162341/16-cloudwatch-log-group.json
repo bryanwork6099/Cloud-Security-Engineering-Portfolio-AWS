@@ -1,0 +1,16 @@
+﻿{
+    "logGroups":  [
+                      {
+                          "logGroupName":  "/aws/lambda/Project07-Secrets-Rotation",
+                          "creationTime":  1796714090769,
+                          "retentionInDays":  14,
+                          "metricFilterCount":  0,
+                          "arn":  "arn:aws:logs:ap-southeast-1:<AWS_ACCOUNT_ID>:log-group:/aws/lambda/Project07-Secrets-Rotation:*",
+                          "storedBytes":  0,
+                          "logGroupClass":  "STANDARD",
+                          "logGroupArn":  "arn:aws:logs:ap-southeast-1:<AWS_ACCOUNT_ID>:log-group:/aws/lambda/Project07-Secrets-Rotation",
+                          "deletionProtectionEnabled":  false,
+                          "bearerTokenAuthenticationEnabled":  false
+                      }
+                  ]
+}

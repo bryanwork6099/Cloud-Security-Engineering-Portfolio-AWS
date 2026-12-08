@@ -1,0 +1,11 @@
+﻿{
+    "Aliases":  [
+                    {
+                        "AliasName":  "alias/project07-secrets-key",
+                        "AliasArn":  "arn:aws:kms:ap-southeast-1:<AWS_ACCOUNT_ID>:alias/project07-secrets-key",
+                        "TargetKeyId":  "4cc69764-641e-4432-9c0b-4cd3f2a7cd10",
+                        "CreationDate":  "2026-12-08T15:01:33.352000+08:00",
+                        "LastUpdatedDate":  "2026-12-08T15:01:33.352000+08:00"
+                    }
+                ]
+}

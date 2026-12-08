@@ -1,0 +1,8 @@
+﻿{
+    "LogGroup":  "/aws/lambda/Project07-Secrets-Rotation",
+    "CollectionWindowDays":  7,
+    "FilteredEventCount":  0,
+    "Events":  [
+
+               ]
+}

@@ -1,0 +1,29 @@
+﻿{
+    "RoleName":  "Project07-Secrets-App-Role",
+    "PolicyName":  "Project07-App-Secret-ReadOnly",
+    "PolicyDocument":  {
+                           "Version":  "2012-10-17",
+                           "Statement":  [
+                                             {
+                                                 "Effect":  "Allow",
+                                                 "Sid":  "ReadProject07Secret",
+                                                 "Resource":  "arn:aws:secretsmanager:ap-southeast-1:<AWS_ACCOUNT_ID>:secret:project07/app/database/credentials-NrDrjv",
+                                                 "Action":  [
+                                                                "secretsmanager:GetSecretValue",
+                                                                "secretsmanager:DescribeSecret"
+                                                            ]
+                                             },
+                                             {
+                                                 "Effect":  "Allow",
+                                                 "Sid":  "DecryptProject07Secret",
+                                                 "Resource":  "arn:aws:kms:ap-southeast-1:<AWS_ACCOUNT_ID>:key/4cc69764-641e-4432-9c0b-4cd3f2a7cd10",
+                                                 "Condition":  {
+                                                                   "StringEquals":  {
+                                                                                        "kms:EncryptionContext:SecretARN":  "arn:aws:secretsmanager:ap-southeast-1:<AWS_ACCOUNT_ID>:secret:project07/app/database/credentials-NrDrjv"
+                                                                                    }
+                                                               },
+                                                 "Action":  "kms:Decrypt"
+                                             }
+                                         ]
+                       }
+}

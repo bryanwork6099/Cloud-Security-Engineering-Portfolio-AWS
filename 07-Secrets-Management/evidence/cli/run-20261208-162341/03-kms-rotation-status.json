@@ -1,0 +1,6 @@
+﻿{
+    "KeyRotationEnabled":  true,
+    "KeyId":  "arn:aws:kms:ap-southeast-1:<AWS_ACCOUNT_ID>:key/4cc69764-641e-4432-9c0b-4cd3f2a7cd10",
+    "RotationPeriodInDays":  365,
+    "NextRotationDate":  "2027-12-08T15:01:31.864000+08:00"
+}

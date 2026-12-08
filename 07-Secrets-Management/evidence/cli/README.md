@@ -2,87 +2,88 @@
 
 ## 1. Purpose
 
-This directory contains command-line evidence supporting the Secrets Management architecture and its security controls.
+This directory contains sanitized command-line evidence supporting the Project 07 Secrets Management architecture and its security controls.
 
-Evidence is collected using the AWS CLI and PowerShell to provide reproducible records of AWS resource configuration, access permissions, encryption settings, rotation configuration, and audit activity.
+Evidence is collected using AWS CLI v2 and PowerShell. The records demonstrate resource configuration, encryption settings, IAM permissions, rotation configuration, and audit activity.
 
-## 2. Evidence Categories
+## 2. Evidence Collection
 
-| Category | Evidence |
+Run the PowerShell collector from the portfolio repository root:
+
+```powershell
+.\07-Secrets-Management\scripts\collect-evidence.ps1 -Region "ap-southeast-1"
+```
+
+The collector creates a timestamped directory:
+
+```text
+evidence/cli/run-YYYYMMDD-HHMMSS/
+```
+
+Each collection includes:
+
+| File | Evidence |
 |---|---|
-| AWS identity | AWS account, caller identity, and configured region |
-| Secrets Manager | Secret metadata, encryption configuration, and rotation settings |
-| AWS KMS | Customer-managed key metadata, alias, key state, and policy |
-| IAM | Application and rotation role policies and trust relationships |
-| AWS Lambda | Rotation function configuration, runtime, and execution role |
-| Amazon DynamoDB | Synthetic backend table configuration |
-| CloudTrail | Secrets Manager management-event records |
-| CloudWatch | Rotation function logs, metrics, and alarms |
+| `00-identity.json` | AWS caller identity |
+| `01-secret-metadata.json` | Secrets Manager metadata and rotation configuration |
+| `02-kms-key-metadata.json` | Customer-managed KMS key metadata |
+| `03-kms-rotation-status.json` | KMS automatic rotation status |
+| `04-kms-aliases.json` | KMS key alias |
+| `05-kms-key-policy.json` | Default KMS key policy |
+| `06-app-role.json` | Application IAM role and trust relationship |
+| `07-app-role-policy-names.json` | Application inline policy names |
+| `08-app-role-policy.json` | Application secret-read permissions |
+| `09-rotation-role.json` | Rotation Lambda execution role |
+| `10-rotation-role-policy-names.json` | Rotation role inline policy names |
+| `11-rotation-role-policy.json` | Rotation permissions |
+| `12-lambda-configuration.json` | Rotation Lambda configuration |
+| `13-lambda-resource-policy.json` | Lambda invocation permission |
+| `14-dynamodb-table.json` | Synthetic backend table configuration |
+| `15-cloudtrail-secretsmanager-events.json` | Secrets Manager management-event summaries |
+| `16-cloudwatch-log-group.json` | Lambda log-group configuration |
+| `17-sanitized-rotation-log-events.json` | Filtered, approved rotation log messages |
+| `README.txt` | Collection timestamp, region, and redaction notes |
 
-## 3. Recommended Evidence Files
+## 3. Security and Redaction
 
-Organize collected evidence using descriptive filenames:
+The evidence collector:
 
-```text
-evidence/cli/
-├── README.md
-├── identity/
-├── secrets-manager/
-├── kms/
-├── iam/
-├── lambda/
-├── dynamodb/
-├── cloudtrail/
-└── cloudwatch/
-```
+- Does not call `GetSecretValue`.
+- Does not retrieve or save secret payloads.
+- Redacts 12-digit AWS account IDs.
+- Redacts the configured IAM username.
+- Saves only selected CloudTrail event fields.
+- Filters CloudWatch log messages against an explicit allowlist.
+- Does not modify AWS resources.
 
-Use timestamps in filenames when multiple records are collected for the same resource.
+Review every collected file before publication. Do not commit passwords, access keys, tokens, private keys, secret values, or unnecessary personal information.
 
-Example:
+## 4. Validation Scope
 
-```text
-secrets-manager/
-├── secret-metadata.json
-├── rotation-configuration.json
-└── resource-policy.json
-```
+The collected evidence supports inspection of:
 
-## 4. Evidence Collection Guidelines
+1. Secrets Manager encryption and rotation configuration.
+2. KMS key state, alias, key policy, and automatic rotation.
+3. Application and rotation IAM trust relationships and permissions.
+4. Lambda runtime, execution role, and invocation policy.
+5. Synthetic DynamoDB backend configuration.
+6. Secrets Manager management events recorded by CloudTrail.
+7. CloudWatch log-group configuration.
 
-- Use the AWS CLI with the intended AWS account and `ap-southeast-1` region.
-- Verify the caller identity before collecting evidence.
-- Prefer metadata and configuration queries over commands that return secret values.
-- Do not use `get-secret-value` to collect evidence.
-- Do not include credentials, access keys, session tokens, or secret values in captured output.
-- Preserve the original command output where practical.
-- Record the collection date and relevant AWS resource identifier.
-- Redact account-specific or sensitive information when publishing evidence publicly.
+A configuration record alone does not prove that a security control is enforced. Functional access and rotation tests must be considered separately.
 
-## 5. Security Validation
+## 5. Audit Interpretation
 
-CLI evidence should support verification of the following controls:
+CloudTrail evidence may contain both successful and unsuccessful API activity from the configuration and testing process.
 
-1. The application role can access only its designated secret.
-2. Unauthorized identities cannot retrieve the secret.
-3. The secret uses the dedicated customer-managed KMS key.
-4. The KMS key policy restricts cryptographic operations to authorized principals.
-5. The rotation Lambda uses its dedicated execution role.
-6. Rotation configuration references the intended secret and function.
-7. The synthetic backend is isolated from existing portfolio databases.
-8. CloudTrail records relevant Secrets Manager management events.
-9. CloudWatch provides operational visibility into rotation execution.
+Historical failures should not be removed or represented as successful operations.
 
-## 6. Audit and Publication
+A `RotationSucceeded` event supports the recorded successful rotation. A filtered CloudWatch log file with zero matching messages is not proof of Lambda execution.
 
-Evidence should be reviewed before being committed to GitHub.
+CloudTrail evidence collected here covers management events. It does not establish that Secrets Manager data events were configured.
 
-Remove or redact:
+## 6. Publication
 
-- Secret values and previous secret versions.
-- AWS access keys and session credentials.
-- Authentication tokens and passwords.
-- Private keys and certificates.
-- Sensitive environment variables.
-- Unnecessary personal or account information.
+Only reviewed, sanitized evidence should be committed to the portfolio repository.
 
-CLI evidence demonstrates resource configuration and auditability. It should not be treated as proof of a security control unless the relevant access or behavior has also been validated.
+The evidence demonstrates configuration and auditability while avoiding publication of secret material.

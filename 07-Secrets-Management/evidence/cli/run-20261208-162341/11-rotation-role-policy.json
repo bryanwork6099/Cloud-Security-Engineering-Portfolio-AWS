@@ -1,0 +1,52 @@
+﻿{
+    "RoleName":  "Project07-Secrets-Rotation-Role",
+    "PolicyName":  "Project07-Rotation-Lambda-Permissions",
+    "PolicyDocument":  {
+                           "Version":  "2012-10-17",
+                           "Statement":  [
+                                             {
+                                                 "Effect":  "Allow",
+                                                 "Sid":  "ManageProject07SecretRotation",
+                                                 "Resource":  "arn:aws:secretsmanager:ap-southeast-1:<AWS_ACCOUNT_ID>:secret:project07/app/database/credentials-NrDrjv",
+                                                 "Action":  [
+                                                                "secretsmanager:DescribeSecret",
+                                                                "secretsmanager:GetSecretValue",
+                                                                "secretsmanager:PutSecretValue",
+                                                                "secretsmanager:UpdateSecretVersionStage"
+                                                            ]
+                                             },
+                                             {
+                                                 "Effect":  "Allow",
+                                                 "Sid":  "UseProject07KmsKey",
+                                                 "Resource":  "arn:aws:kms:ap-southeast-1:<AWS_ACCOUNT_ID>:key/4cc69764-641e-4432-9c0b-4cd3f2a7cd10",
+                                                 "Condition":  {
+                                                                   "StringEquals":  {
+                                                                                        "kms:EncryptionContext:SecretARN":  "arn:aws:secretsmanager:ap-southeast-1:<AWS_ACCOUNT_ID>:secret:project07/app/database/credentials-NrDrjv"
+                                                                                    }
+                                                               },
+                                                 "Action":  [
+                                                                "kms:Decrypt",
+                                                                "kms:GenerateDataKey"
+                                                            ]
+                                             },
+                                             {
+                                                 "Effect":  "Allow",
+                                                 "Sid":  "AccessSyntheticBackend",
+                                                 "Resource":  "arn:aws:dynamodb:ap-southeast-1:<AWS_ACCOUNT_ID>:table/project07-synthetic-credential-backend",
+                                                 "Action":  [
+                                                                "dynamodb:GetItem",
+                                                                "dynamodb:PutItem"
+                                                            ]
+                                             },
+                                             {
+                                                 "Effect":  "Allow",
+                                                 "Sid":  "WriteRotationLambdaLogs",
+                                                 "Resource":  "arn:aws:logs:ap-southeast-1:<AWS_ACCOUNT_ID>:log-group:/aws/lambda/Project07-Secrets-Rotation:*",
+                                                 "Action":  [
+                                                                "logs:CreateLogStream",
+                                                                "logs:PutLogEvents"
+                                                            ]
+                                             }
+                                         ]
+                       }
+}

@@ -6,7 +6,7 @@ This project implements a controlled emergency-access architecture for AWS using
 
 The design separates normal IAM identity usage from emergency administrative access. A dedicated emergency role provides elevated permissions only through an MFA-protected trust relationship and time-limited STS sessions.
 
-Infrastructure is managed and validated using Terraform and AWS CLI.
+Infrastructure is managed and validated using Terraform and AWS CLI. The completed implementation, documentation, and sanitized validation evidence are published in the central AWS Cloud Security Engineering Portfolio repository.
 
 ## Objectives
 
@@ -70,7 +70,7 @@ flowchart TD
 
 The existing designated IAM identity is authorized to assume the dedicated emergency role.
 
-The role trust policy requires:
+The role trust policy requires MFA:
 
 ```json
 {
@@ -124,6 +124,8 @@ Three metric filters and alarms monitor selected security events.
 
 The alarms use a threshold of one matching event within a 300-second period.
 
+The IAM policy detection filter covers the specific policy-management API events configured in the project; it does not represent comprehensive detection of every IAM security change.
+
 ### 5. SNS Notifications
 
 CloudWatch alarms publish notifications to the dedicated SNS topic:
@@ -162,32 +164,49 @@ A confirmed email subscription receives notifications when configured alarms ent
 │   └── collect-evidence.ps1
 │
 └── evidence/
-    └── cli/
-        ├── README.md
-        ├── .gitignore
-        └── run-<TIMESTAMP>-public/
-            ├── 01-identity.txt
-            ├── 02-cloudtrail-trail.json
-            ├── 03-cloudtrail-status.json
-            ├── 04-cloudtrail-selectors.json
-            ├── 05-s3-public-access-block.json
-            ├── 06-s3-versioning.json
-            ├── 07-s3-encryption.json
-            ├── 08-cloudwatch-log-group.json
-            ├── 09-cloudwatch-metric-filters.json
-            ├── 10-cloudwatch-alarms.json
-            ├── 11-emergency-role.json
-            ├── 12-emergency-role-policies.json
-            ├── 13-cloudtrail-delivery-role.json
-            ├── 14-cloudtrail-delivery-policies.json
-            ├── 15-sns-topic-attributes.json
-            ├── 16-terraform-validate.txt
-            ├── 17-terraform-state-list.txt
-            ├── 18-terraform-final-plan.txt
-            └── README.txt
+    ├── cli/
+    │   ├── README.md
+    │   ├── .gitignore
+    │   └── run-20261208-115221-public/
+    │       ├── 01-identity.json
+    │       ├── 02-cloudtrail-trail.json
+    │       ├── 03-cloudtrail-status.json
+    │       ├── 04-cloudtrail-selectors.json
+    │       ├── 05-s3-public-access-block.json
+    │       ├── 06-s3-versioning.json
+    │       ├── 07-s3-encryption.json
+    │       ├── 08-cloudwatch-log-group.json
+    │       ├── 09-cloudwatch-metric-filters.json
+    │       ├── 10-cloudwatch-alarms.json
+    │       ├── 11-emergency-role.json
+    │       ├── 12-emergency-role-policies.json
+    │       ├── 13-cloudtrail-delivery-role.json
+    │       ├── 14-cloudtrail-delivery-policies.json
+    │       ├── 15-sns-topic-attributes.json
+    │       ├── 16-terraform-validate.txt
+    │       ├── 17-terraform-state-list.txt
+    │       ├── 18-terraform-final-plan.txt
+    │       └── README.txt
+    │
+    └── screenshots/
+        ├── 01-emergency-iam-role.png
+        ├── 02-emergency-role-trust-relationship.png
+        ├── 03-emergency-role-permissions.png
+        ├── 04-cloudtrail-multi-region-trail.png
+        ├── 05-s3-audit-bucket-security.png
+        ├── 06-cloudwatch-log-group-retention.png
+        ├── 07-cloudwatch-metric-filters-01.png
+        ├── 07-cloudwatch-metric-filters-02.png
+        ├── 08a-cloudwatch-cloudtrail-configuration-changes.png
+        ├── 08b-cloudwatch-console-login-failures.png
+        ├── 08c-cloudwatch-iam-policy-changes.png
+        ├── 09-sns-alert-topic.png
+        └── 10-iam-user-mfa-enabled.png
 ```
 
-The evidence directory contains sanitized configuration and validation outputs. The original unsanitized evidence runs are excluded from source control.
+The CLI evidence directory contains sanitized AWS configuration and validation outputs. The original unsanitized evidence runs are excluded from source control.
+
+The screenshots directory contains 13 supporting AWS Console captures. Sensitive account and identity information has been redacted before publication. The screenshots directory does not contain a separate README file.
 
 ## Validation Results
 
@@ -208,6 +227,8 @@ The following validation activities were completed:
 | SNS subscription and test notification | PASS |
 | Terraform validation | PASS |
 | Terraform final drift review | NO CHANGES |
+
+The CloudTrail configuration alarm and console login failure alarm were both tested end-to-end, including SNS email delivery.
 
 The IAM policy alarm was validated through configuration inspection, but was not deliberately triggered through a policy modification.
 
@@ -254,6 +275,7 @@ Review all proposed changes before applying them. The Terraform configuration re
 - Data events are excluded to control event volume and cost.
 - CloudWatch Logs ingestion, S3 storage, alarm usage, and SNS delivery may incur charges.
 - Terraform state, saved plans, actual variable files, credentials, MFA secrets, and unsanitized evidence must not be committed.
+- Published evidence is sanitized to avoid exposing account identifiers, IAM identities, and sensitive configuration values.
 
 See [Cost and Operations](docs/cost-and-operations.md) for further details.
 
@@ -267,4 +289,4 @@ These exclusions define the scope of this implementation and its validation.
 
 Project 06 demonstrates a practical AWS emergency-access security design combining MFA enforcement, temporary administrative access, centralized audit logging, security event monitoring, and notification delivery.
 
-It provides an auditable and infrastructure-as-code-managed approach to controlled emergency access in AWS.
+It provides an auditable and infrastructure-as-code-managed approach to controlled emergency access in AWS. The implementation, documentation, Terraform configuration, sanitized CLI evidence, and supporting screenshots are published in the central AWS Cloud Security Engineering Portfolio repository.

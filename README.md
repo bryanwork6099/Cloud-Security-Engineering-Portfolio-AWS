@@ -19,7 +19,7 @@ Projects are developed and published incrementally. Each project is completed, v
 | 03 | [CI/CD Security Pipeline](./03-CICD-Security-Pipeline/) | Secure build and deployment workflows, automated security scanning, and pipeline protection. | Completed and published |
 | 04 | [Cloud Security Audit](./04-Cloud-Security-Audit/) | AWS configuration assessment, security posture review, Prowler findings, and independent CLI validation. | Completed and published |
 | 05 | [Centralized Logging](./05-Centralized-Logging/) | Centralized collection, retention, integrity, and monitoring of AWS security logs using a cross-account archive architecture. | Completed and published |
-| 06 | Break-Glass Access | Emergency access design, controlled privilege escalation, and access auditing. | Planned |
+| 06 | [Break-Glass Access](./06-Break-Glass-Access/) | MFA-protected emergency role assumption, controlled privilege escalation, CloudTrail auditing, CloudWatch security alarms, and SNS notifications. | Completed and published |
 | 07 | Secrets Management | Secure storage, access control, rotation, and management of application secrets. | Planned |
 | 08 | Threat Modeling and Risk Analysis | Cloud threat modeling, attack surfaces, trust boundaries, and risk mitigation. | Planned |
 | 09 | Cloud Threat Detection and Incident Response | Threat detection, alerting, investigation, and incident response automation. | Planned |

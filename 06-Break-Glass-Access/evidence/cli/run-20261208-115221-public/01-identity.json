@@ -1,0 +1,4 @@
+{
+    "Account": "<AWS_ACCOUNT_ID>",
+    "Arn": "arn:aws:iam::<AWS_ACCOUNT_ID>:user/<IAM_USER>"
+}

@@ -1,0 +1,13 @@
+{
+    "IsLogging": true,
+    "LatestDeliveryTime": "2026-12-08T11:48:43.937000+08:00",
+    "StartLoggingTime": "2026-12-08T09:50:06.432000+08:00",
+    "LatestCloudWatchLogsDeliveryTime": "2026-12-08T11:47:52.842000+08:00",
+    "LatestDigestDeliveryTime": "2026-12-08T11:05:25.386000+08:00",
+    "LatestDeliveryAttemptTime": "2026-12-08T03:48:43Z",
+    "LatestNotificationAttemptTime": "",
+    "LatestNotificationAttemptSucceeded": "",
+    "LatestDeliveryAttemptSucceeded": "2026-12-08T03:48:43Z",
+    "TimeLoggingStarted": "2026-12-08T01:50:06Z",
+    "TimeLoggingStopped": ""
+}

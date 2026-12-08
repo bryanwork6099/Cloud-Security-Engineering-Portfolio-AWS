@@ -1,0 +1,8 @@
+{
+    "AttachedPolicies": [
+        {
+            "PolicyName": "Project06-CloudTrail-CloudWatchLogs-Policy",
+            "PolicyArn": "arn:aws:iam::<AWS_ACCOUNT_ID>:policy/Project06-CloudTrail-CloudWatchLogs-Policy"
+        }
+    ]
+}

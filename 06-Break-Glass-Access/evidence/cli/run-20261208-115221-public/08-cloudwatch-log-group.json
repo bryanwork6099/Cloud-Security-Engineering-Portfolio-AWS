@@ -1,0 +1,16 @@
+{
+    "logGroups": [
+        {
+            "logGroupName": "/aws/cloudtrail/project06-breakglass",
+            "creationTime": 1796693755493,
+            "retentionInDays": 90,
+            "metricFilterCount": 3,
+            "arn": "arn:aws:logs:ap-southeast-1:<AWS_ACCOUNT_ID>:log-group:/aws/cloudtrail/project06-breakglass:*",
+            "storedBytes": 0,
+            "logGroupClass": "STANDARD",
+            "logGroupArn": "arn:aws:logs:ap-southeast-1:<AWS_ACCOUNT_ID>:log-group:/aws/cloudtrail/project06-breakglass",
+            "deletionProtectionEnabled": false,
+            "bearerTokenAuthenticationEnabled": false
+        }
+    ]
+}

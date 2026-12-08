@@ -1,0 +1,52 @@
+{
+    "metricFilters": [
+        {
+            "filterName": "Project06-CloudTrail-Configuration-Changes",
+            "filterPattern": "{ ($.eventSource = cloudtrail.amazonaws.com) && ($.eventName = CreateTrail || $.eventName = UpdateTrail || $.eventName = DeleteTrail || $.eventName = StartLogging || $.eventName = StopLogging || $.eventName = PutEventSelectors) }",
+            "metricTransformations": [
+                {
+                    "metricName": "CloudTrailConfigurationChanges",
+                    "metricNamespace": "Project06/BreakGlass",
+                    "metricValue": "1",
+                    "defaultValue": 0.0,
+                    "unit": "None"
+                }
+            ],
+            "creationTime": 1796696180866,
+            "logGroupName": "/aws/cloudtrail/project06-breakglass",
+            "applyOnTransformedLogs": false
+        },
+        {
+            "filterName": "Project06-Console-Login-Failures",
+            "filterPattern": "{ ($.eventSource = signin.amazonaws.com) && ($.eventName = ConsoleLogin) && ($.responseElements.ConsoleLogin = Failure) }",
+            "metricTransformations": [
+                {
+                    "metricName": "ConsoleLoginFailures",
+                    "metricNamespace": "Project06/BreakGlass",
+                    "metricValue": "1",
+                    "defaultValue": 0.0,
+                    "unit": "None"
+                }
+            ],
+            "creationTime": 1796696085018,
+            "logGroupName": "/aws/cloudtrail/project06-breakglass",
+            "applyOnTransformedLogs": false
+        },
+        {
+            "filterName": "Project06-IAM-Policy-Changes",
+            "filterPattern": "{ ($.eventSource = iam.amazonaws.com) && ($.eventName = AttachUserPolicy || $.eventName = AttachRolePolicy || $.eventName = PutUserPolicy || $.eventName = PutRolePolicy || $.eventName = DetachUserPolicy || $.eventName = DetachRolePolicy || $.eventName = DeleteUserPolicy || $.eventName = DeleteRolePolicy || $.eventName = CreatePolicy || $.eventName = DeletePolicy || $.eventName = CreatePolicyVersion || $.eventName = SetDefaultPolicyVersion) }",
+            "metricTransformations": [
+                {
+                    "metricName": "IAMPolicyChanges",
+                    "metricNamespace": "Project06/BreakGlass",
+                    "metricValue": "1",
+                    "defaultValue": 0.0,
+                    "unit": "None"
+                }
+            ],
+            "creationTime": 1796695950829,
+            "logGroupName": "/aws/cloudtrail/project06-breakglass",
+            "applyOnTransformedLogs": false
+        }
+    ]
+}

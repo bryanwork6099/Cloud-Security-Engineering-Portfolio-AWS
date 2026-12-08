@@ -1,0 +1,19 @@
+{
+    "trailList": [
+        {
+            "Name": "project06-breakglass-trail",
+            "S3BucketName": "project06-breakglass-audit-<AWS_ACCOUNT_ID>",
+            "IncludeGlobalServiceEvents": true,
+            "IsMultiRegionTrail": true,
+            "HomeRegion": "ap-southeast-1",
+            "TrailARN": "arn:aws:cloudtrail:ap-southeast-1:<AWS_ACCOUNT_ID>:trail/project06-breakglass-trail",
+            "LogFileValidationEnabled": true,
+            "CloudWatchLogsLogGroupArn": "arn:aws:logs:ap-southeast-1:<AWS_ACCOUNT_ID>:log-group:/aws/cloudtrail/project06-breakglass:*",
+            "CloudWatchLogsRoleArn": "arn:aws:iam::<AWS_ACCOUNT_ID>:role/Project06-CloudTrail-CloudWatchLogs-Role",
+            "HasCustomEventSelectors": false,
+            "HasInsightSelectors": false,
+            "IsOrganizationTrail": false,
+            "RecursiveLogging": true
+        }
+    ]
+}

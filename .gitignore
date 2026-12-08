@@ -78,3 +78,6 @@ Thumbs.db
 
 # Local backup of portfolio ignore configuration
 .gitignore.backup-before-project05-sanitization
+
+# Terraform saved plans (sensitive local artifacts)
+*.tfplan

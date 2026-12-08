@@ -1,0 +1,5 @@
+# Keep original, unsanitized evidence local
+run-*/
+
+# Allow sanitized evidence copies to be published
+!run-*-public/

@@ -1,0 +1,11 @@
+{
+    "TrailARN": "arn:aws:cloudtrail:ap-southeast-1:<AWS_ACCOUNT_ID>:trail/project06-breakglass-trail",
+    "EventSelectors": [
+        {
+            "ReadWriteType": "All",
+            "IncludeManagementEvents": true,
+            "DataResources": [],
+            "ExcludeManagementEventSources": []
+        }
+    ]
+}

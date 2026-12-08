@@ -1,0 +1,28 @@
+data.aws_caller_identity.current: Reading...
+data.aws_partition.current: Reading...
+aws_iam_role.emergency: Refreshing state... [id=Project06-BreakGlass-Emergency-Role]
+aws_iam_policy.cloudtrail_delivery: Refreshing state... [id=arn:aws:iam::<AWS_ACCOUNT_ID>:policy/Project06-CloudTrail-CloudWatchLogs-Policy]
+aws_cloudwatch_log_group.cloudtrail: Refreshing state... [id=/aws/cloudtrail/project06-breakglass]
+aws_sns_topic.alerts: Refreshing state... [id=arn:aws:sns:ap-southeast-1:<AWS_ACCOUNT_ID>:Project06-BreakGlass-Alerts]
+aws_iam_role.cloudtrail_delivery: Refreshing state... [id=Project06-CloudTrail-CloudWatchLogs-Role]
+aws_s3_bucket.audit: Refreshing state... [id=project06-breakglass-audit-<AWS_ACCOUNT_ID>]
+data.aws_partition.current: Read complete after 0s [id=aws]
+data.aws_caller_identity.current: Read complete after 1s [id=<AWS_ACCOUNT_ID>]
+aws_cloudwatch_log_metric_filter.cloudtrail_configuration: Refreshing state... [id=Project06-CloudTrail-Configuration-Changes]
+aws_cloudwatch_log_metric_filter.console_login_failures: Refreshing state... [id=Project06-Console-Login-Failures]
+aws_cloudwatch_log_metric_filter.iam_policy_changes: Refreshing state... [id=Project06-IAM-Policy-Changes]
+aws_cloudwatch_metric_alarm.project06["iam"]: Refreshing state... [id=Project06-IAM-Policy-Changes]
+aws_cloudwatch_metric_alarm.project06["console"]: Refreshing state... [id=Project06-Console-Login-Failures]
+aws_cloudwatch_metric_alarm.project06["cloudtrail"]: Refreshing state... [id=Project06-CloudTrail-Configuration-Changes]
+aws_s3_bucket_versioning.audit: Refreshing state... [id=project06-breakglass-audit-<AWS_ACCOUNT_ID>]
+aws_s3_bucket_policy.audit: Refreshing state... [id=project06-breakglass-audit-<AWS_ACCOUNT_ID>]
+aws_s3_bucket_server_side_encryption_configuration.audit: Refreshing state... [id=project06-breakglass-audit-<AWS_ACCOUNT_ID>]
+aws_s3_bucket_public_access_block.audit: Refreshing state... [id=project06-breakglass-audit-<AWS_ACCOUNT_ID>]
+aws_cloudtrail.breakglass: Refreshing state... [id=arn:aws:cloudtrail:ap-southeast-1:<AWS_ACCOUNT_ID>:trail/project06-breakglass-trail]
+aws_iam_role_policy_attachment.cloudtrail_delivery: Refreshing state... [id=Project06-CloudTrail-CloudWatchLogs-Role/arn:aws:iam::<AWS_ACCOUNT_ID>:policy/Project06-CloudTrail-CloudWatchLogs-Policy]
+aws_iam_role_policy_attachment.emergency_admin: Refreshing state... [id=Project06-BreakGlass-Emergency-Role/arn:aws:iam::aws:policy/AdministratorAccess]
+
+No changes. Your infrastructure matches the configuration.
+
+Terraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.

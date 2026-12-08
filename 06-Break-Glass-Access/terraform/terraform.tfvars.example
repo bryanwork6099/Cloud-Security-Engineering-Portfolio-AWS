@@ -1,0 +1,5 @@
+aws_region     = "ap-southeast-1"
+aws_account_id = "000000000000"
+iam_username   = "REPLACE_WITH_YOUR_IAM_USERNAME"
+project_name   = "06-Break-Glass-Access"
+environment    = "portfolio"

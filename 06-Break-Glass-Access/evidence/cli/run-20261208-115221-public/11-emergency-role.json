@@ -1,0 +1,47 @@
+{
+    "Role": {
+        "Path": "/",
+        "RoleName": "Project06-BreakGlass-Emergency-Role",
+        "RoleId": "AROAVKWCZL3R7ZR4PRNKK",
+        "Arn": "arn:aws:iam::<AWS_ACCOUNT_ID>:role/Project06-BreakGlass-Emergency-Role",
+        "CreateDate": "2026-12-08T02:44:04+00:00",
+        "AssumeRolePolicyDocument": {
+            "Version": "2012-10-17",
+            "Statement": [
+                {
+                    "Sid": "AllowInnoBryanWithMFA",
+                    "Effect": "Allow",
+                    "Principal": {
+                        "AWS": "arn:aws:iam::<AWS_ACCOUNT_ID>:user/<IAM_USER>"
+                    },
+                    "Action": "sts:AssumeRole",
+                    "Condition": {
+                        "Bool": {
+                            "aws:MultiFactorAuthPresent": "true"
+                        }
+                    }
+                }
+            ]
+        },
+        "Description": "Project06 emergency administrative access role requiring MFA",
+        "MaxSessionDuration": 3600,
+        "Tags": [
+            {
+                "Key": "Project",
+                "Value": "Project06"
+            },
+            {
+                "Key": "Purpose",
+                "Value": "BreakGlassEmergencyAccess"
+            },
+            {
+                "Key": "ManagedBy",
+                "Value": "AWSCLI"
+            }
+        ],
+        "RoleLastUsed": {
+            "LastUsedDate": "2026-12-08T02:49:39+00:00",
+            "Region": "ap-southeast-1"
+        }
+    }
+}

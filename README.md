@@ -6,9 +6,9 @@ The portfolio demonstrates practical implementation, security validation, techni
 
 ## Portfolio Structure
 
-Each project is maintained in its own directory and includes relevant documentation, architecture diagrams, deployment or configuration code, and validation evidence where applicable.
+This portfolio consists of eight completed AWS cloud security engineering projects. Each project is maintained in its own directory and includes relevant documentation, architecture diagrams, implementation or configuration code, and validation evidence where applicable.
 
-Projects are developed and published incrementally. Each project is completed, validated, documented, and published before work begins on the next.
+All eight projects have been completed, documented, validated, and published. The portfolio demonstrates practical cloud security engineering across identity and access management, network security, CI/CD security, security auditing, centralized logging, secrets management, and threat modeling.
 
 ## Projects
 
@@ -22,9 +22,6 @@ Projects are developed and published incrementally. Each project is completed, v
 | 06 | [Break-Glass Access](./06-Break-Glass-Access/) | MFA-protected emergency role assumption, controlled privilege escalation, CloudTrail auditing, CloudWatch security alarms, and SNS notifications. | Completed and published |
 | 07 | [Secrets Management](./07-Secrets-Management/) | Secure application secret storage, customer-managed KMS encryption, least-privilege access, automated rotation, and credential hygiene. | Completed and published |
 | 08 | [Threat Modeling and Risk Analysis](./08-Threat-Modeling-Risk-Analysis/) | STRIDE-based cloud threat modeling, attack trees, trust boundaries, likelihood-impact risk assessment, residual risk analysis, and mitigation strategies across IAM, VPC, and CI/CD architectures. | Completed and published |
-| 09 | Cloud Threat Detection and Incident Response | Threat detection, alerting, investigation, and incident response automation. | Planned |
-| 10 | Data Protection and Encryption | Data security, encryption at rest and in transit, and key management. | Planned |
-| 11 | Web Application Security | Web application protection, AWS WAF, attack mitigation, and security monitoring. | Planned |
 
 ## Project Documentation and Evidence
 

@@ -21,7 +21,7 @@ Projects are developed and published incrementally. Each project is completed, v
 | 05 | [Centralized Logging](./05-Centralized-Logging/) | Centralized collection, retention, integrity, and monitoring of AWS security logs using a cross-account archive architecture. | Completed and published |
 | 06 | [Break-Glass Access](./06-Break-Glass-Access/) | MFA-protected emergency role assumption, controlled privilege escalation, CloudTrail auditing, CloudWatch security alarms, and SNS notifications. | Completed and published |
 | 07 | [Secrets Management](./07-Secrets-Management/) | Secure application secret storage, customer-managed KMS encryption, least-privilege access, automated rotation, and credential hygiene. | Completed and published |
-| 08 | Threat Modeling and Risk Analysis | Cloud threat modeling, attack surfaces, trust boundaries, risk assessment, and mitigation strategies. | Planned |
+| 08 | [Threat Modeling and Risk Analysis](./08-Threat-Modeling-Risk-Analysis/) | STRIDE-based cloud threat modeling, attack trees, trust boundaries, likelihood-impact risk assessment, residual risk analysis, and mitigation strategies across IAM, VPC, and CI/CD architectures. | Completed and published |
 | 09 | Cloud Threat Detection and Incident Response | Threat detection, alerting, investigation, and incident response automation. | Planned |
 | 10 | Data Protection and Encryption | Data security, encryption at rest and in transit, and key management. | Planned |
 | 11 | Web Application Security | Web application protection, AWS WAF, attack mitigation, and security monitoring. | Planned |

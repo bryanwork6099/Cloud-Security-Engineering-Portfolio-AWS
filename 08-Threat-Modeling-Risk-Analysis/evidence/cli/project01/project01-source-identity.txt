@@ -1,0 +1,13 @@
+﻿Project: Project 01 - IAM Cross-Account Access
+Evidence: Source identity inspection
+Date collected: 2026-12-09 10:08:45
+Validation: AWS STS GetCallerIdentity
+
+Sanitized identity:
+ARN: arn:aws:iam::<ACCOUNT_ID>:user/inno-bryan
+Account: <SANITIZED>
+User ID: <SANITIZED>
+
+Note:
+This evidence identifies the AWS identity used for this inspection.
+It does not independently prove MFA enforcement or credential security.

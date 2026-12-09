@@ -1,0 +1,7 @@
+﻿[
+    "AWSServiceRoleForOrganizations",
+    "AWSServiceRoleForSupport",
+    "AWSServiceRoleForTrustedAdvisor",
+    "OrganizationAccountAccessRole",
+    "Project01-CrossAccountAuditRole"
+]

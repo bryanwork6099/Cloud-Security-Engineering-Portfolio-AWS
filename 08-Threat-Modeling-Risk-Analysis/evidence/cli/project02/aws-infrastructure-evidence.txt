@@ -1,0 +1,742 @@
+AWS CLOUD SECURITY ENGINEERING PORTFOLIO
+Project: VPC Infrastructure as Code
+Evidence collection date: 2026-12-03 17:21:42
+Region: ap-southeast-1
+Collection mode: Read-only AWS CLI
+Sanitization: account IDs, resource IDs, IAM identity, IP addresses and DNS names redacted.
+
+==============================================================================
+1. VPC CONFIGURATION
+==============================================================================
+----------------------------------------------------
+|                   DescribeVpcs                   |
++--------------+----------+-------------+----------+
+|     CIDR     | Default  |    State    | Tenancy  |
++--------------+----------+-------------+----------+
+|  10.0.0.0/16 |  False   |  available  |  default |
++--------------+----------+-------------+----------+
+
+==============================================================================
+2. SUBNET CONFIGURATION
+==============================================================================
+----------------------------------------------------------------------------------
+|                                 DescribeSubnets                                |
++-----------------+---------------+----------------+---------------+-------------+
+|       AZ        | AvailableIPs  |     CIDR       |  MapPublicIP  |    State    |
++-----------------+---------------+----------------+---------------+-------------+
+|  ap-southeast-1b|  250          |  10.0.20.0/24  |  False        |  available  |
+|  ap-southeast-1a|  249          |  10.0.1.0/24   |  True         |  available  |
+|  ap-southeast-1a|  250          |  10.0.10.0/24  |  False        |  available  |
+|  ap-southeast-1a|  250          |  10.0.100.0/24 |  False        |  available  |
+|  ap-southeast-1b|  249          |  10.0.2.0/24   |  True         |  available  |
+|  ap-southeast-1b|  251          |  10.0.200.0/24 |  False        |  available  |
++-----------------+---------------+----------------+---------------+-------------+
+
+==============================================================================
+3. ROUTE TABLES
+==============================================================================
+[
+    {
+        "Routes": [
+            {
+                "Destination": "10.0.0.0/16",
+                "PrefixList": null,
+                "State": "active",
+                "Gateway": "local",
+                "NAT": null
+            },
+            {
+                "Destination": null,
+                "PrefixList": "<AWS-RESOURCE-ID>",
+                "State": "active",
+                "Gateway": "<AWS-RESOURCE-ID>",
+                "NAT": null
+            }
+        ],
+        "Associations": [
+            "<AWS-RESOURCE-ID>"
+        ]
+    },
+    {
+        "Routes": [
+            {
+                "Destination": "10.0.0.0/16",
+                "PrefixList": null,
+                "State": "active",
+                "Gateway": "local",
+                "NAT": null
+            },
+            {
+                "Destination": "0.0.0.0/0",
+                "PrefixList": null,
+                "State": "active",
+                "Gateway": "<AWS-RESOURCE-ID>",
+                "NAT": null
+            }
+        ],
+        "Associations": [
+            "<AWS-RESOURCE-ID>",
+            "<AWS-RESOURCE-ID>"
+        ]
+    },
+    {
+        "Routes": [
+            {
+                "Destination": "10.0.0.0/16",
+                "PrefixList": null,
+                "State": "active",
+                "Gateway": "local",
+                "NAT": null
+            },
+            {
+                "Destination": "0.0.0.0/0",
+                "PrefixList": null,
+                "State": "active",
+                "Gateway": null,
+                "NAT": "<AWS-RESOURCE-ID>"
+            },
+            {
+                "Destination": null,
+                "PrefixList": "<AWS-RESOURCE-ID>",
+                "State": "active",
+                "Gateway": "<AWS-RESOURCE-ID>",
+                "NAT": null
+            }
+        ],
+        "Associations": [
+            "<AWS-RESOURCE-ID>"
+        ]
+    },
+    {
+        "Routes": [
+            {
+                "Destination": "10.0.0.0/16",
+                "PrefixList": null,
+                "State": "active",
+                "Gateway": "local",
+                "NAT": null
+            },
+            {
+                "Destination": "0.0.0.0/0",
+                "PrefixList": null,
+                "State": "active",
+                "Gateway": null,
+                "NAT": "<AWS-RESOURCE-ID>"
+            },
+            {
+                "Destination": null,
+                "PrefixList": "<AWS-RESOURCE-ID>",
+                "State": "active",
+                "Gateway": "<AWS-RESOURCE-ID>",
+                "NAT": null
+            }
+        ],
+        "Associations": [
+            "<AWS-RESOURCE-ID>"
+        ]
+    },
+    {
+        "Routes": [
+            {
+                "Destination": "10.0.0.0/16",
+                "PrefixList": null,
+                "State": "active",
+                "Gateway": "local",
+                "NAT": null
+            },
+            {
+                "Destination": null,
+                "PrefixList": "<AWS-RESOURCE-ID>",
+                "State": "active",
+                "Gateway": "<AWS-RESOURCE-ID>",
+                "NAT": null
+            }
+        ],
+        "Associations": [
+            "<AWS-RESOURCE-ID>"
+        ]
+    },
+    {
+        "Routes": [
+            {
+                "Destination": "10.0.0.0/16",
+                "PrefixList": null,
+                "State": "active",
+                "Gateway": "local",
+                "NAT": null
+            }
+        ],
+        "Associations": []
+    }
+]
+
+==============================================================================
+4. SECURITY GROUP RULES
+==============================================================================
+[
+    {
+        "Name": "cloud-security-portfolio-dev-database-sg",
+        "Description": "Isolated database security group.",
+        "Ingress": [
+            {
+                "Protocol": "tcp",
+                "FromPort": 5432,
+                "ToPort": 5432,
+                "IPv4": [],
+                "SourceGroups": [
+                    "<AWS-RESOURCE-ID>"
+                ]
+            }
+        ],
+        "Egress": []
+    },
+    {
+        "Name": "cloud-security-portfolio-dev-alb-sg",
+        "Description": "Public ALB security group.",
+        "Ingress": [
+            {
+                "Protocol": "tcp",
+                "FromPort": 80,
+                "ToPort": 80,
+                "IPv4": [
+                    "0.0.0.0/0"
+                ],
+                "SourceGroups": []
+            }
+        ],
+        "Egress": [
+            {
+                "Protocol": "tcp",
+                "FromPort": 8080,
+                "ToPort": 8080,
+                "IPv4": [],
+                "DestinationGroups": [
+                    "<AWS-RESOURCE-ID>"
+                ]
+            }
+        ]
+    },
+    {
+        "Name": "default",
+        "Description": "default VPC security group",
+        "Ingress": [
+            {
+                "Protocol": "-1",
+                "FromPort": null,
+                "ToPort": null,
+                "IPv4": [],
+                "SourceGroups": [
+                    "<AWS-RESOURCE-ID>"
+                ]
+            }
+        ],
+        "Egress": [
+            {
+                "Protocol": "-1",
+                "FromPort": null,
+                "ToPort": null,
+                "IPv4": [
+                    "0.0.0.0/0"
+                ],
+                "DestinationGroups": []
+            }
+        ]
+    },
+    {
+        "Name": "cloud-security-portfolio-dev-app-sg",
+        "Description": "Private application security group.",
+        "Ingress": [
+            {
+                "Protocol": "tcp",
+                "FromPort": 8080,
+                "ToPort": 8080,
+                "IPv4": [],
+                "SourceGroups": [
+                    "<AWS-RESOURCE-ID>"
+                ]
+            }
+        ],
+        "Egress": [
+            {
+                "Protocol": "tcp",
+                "FromPort": 5432,
+                "ToPort": 5432,
+                "IPv4": [],
+                "DestinationGroups": [
+                    "<AWS-RESOURCE-ID>"
+                ]
+            },
+            {
+                "Protocol": "tcp",
+                "FromPort": 443,
+                "ToPort": 443,
+                "IPv4": [
+                    "0.0.0.0/0"
+                ],
+                "DestinationGroups": []
+            }
+        ]
+    }
+]
+
+==============================================================================
+5. NETWORK ACL RULES
+==============================================================================
+[
+    {
+        "Default": false,
+        "Associations": [
+            "<AWS-RESOURCE-ID>",
+            "<AWS-RESOURCE-ID>"
+        ],
+        "Entries": [
+            {
+                "Rule": 100,
+                "Egress": true,
+                "Protocol": "6",
+                "Action": "allow",
+                "CIDR": "10.0.10.0/24",
+                "PortRange": {
+                    "From": 8080,
+                    "To": 8080
+                }
+            },
+            {
+                "Rule": 110,
+                "Egress": true,
+                "Protocol": "6",
+                "Action": "allow",
+                "CIDR": "10.0.20.0/24",
+                "PortRange": {
+                    "From": 8080,
+                    "To": 8080
+                }
+            },
+            {
+                "Rule": 200,
+                "Egress": true,
+                "Protocol": "6",
+                "Action": "allow",
+                "CIDR": "0.0.0.0/0",
+                "PortRange": {
+                    "From": 443,
+                    "To": 443
+                }
+            },
+            {
+                "Rule": 210,
+                "Egress": true,
+                "Protocol": "6",
+                "Action": "allow",
+                "CIDR": "0.0.0.0/0",
+                "PortRange": {
+                    "From": 1024,
+                    "To": 65535
+                }
+            },
+            {
+                "Rule": 32767,
+                "Egress": true,
+                "Protocol": "-1",
+                "Action": "deny",
+                "CIDR": "0.0.0.0/0",
+                "PortRange": null
+            },
+            {
+                "Rule": 100,
+                "Egress": false,
+                "Protocol": "6",
+                "Action": "allow",
+                "CIDR": "0.0.0.0/0",
+                "PortRange": {
+                    "From": 80,
+                    "To": 80
+                }
+            },
+            {
+                "Rule": 110,
+                "Egress": false,
+                "Protocol": "6",
+                "Action": "allow",
+                "CIDR": "10.0.10.0/24",
+                "PortRange": {
+                    "From": 443,
+                    "To": 443
+                }
+            },
+            {
+                "Rule": 120,
+                "Egress": false,
+                "Protocol": "6",
+                "Action": "allow",
+                "CIDR": "10.0.20.0/24",
+                "PortRange": {
+                    "From": 443,
+                    "To": 443
+                }
+            },
+            {
+                "Rule": 200,
+                "Egress": false,
+                "Protocol": "6",
+                "Action": "allow",
+                "CIDR": "0.0.0.0/0",
+                "PortRange": {
+                    "From": 1024,
+                    "To": 65535
+                }
+            },
+            {
+                "Rule": 32767,
+                "Egress": false,
+                "Protocol": "-1",
+                "Action": "deny",
+                "CIDR": "0.0.0.0/0",
+                "PortRange": null
+            }
+        ]
+    },
+    {
+        "Default": false,
+        "Associations": [
+            "<AWS-RESOURCE-ID>",
+            "<AWS-RESOURCE-ID>"
+        ],
+        "Entries": [
+            {
+                "Rule": 100,
+                "Egress": true,
+                "Protocol": "6",
+                "Action": "allow",
+                "CIDR": "10.0.100.0/24",
+                "PortRange": {
+                    "From": 5432,
+                    "To": 5432
+                }
+            },
+            {
+                "Rule": 110,
+                "Egress": true,
+                "Protocol": "6",
+                "Action": "allow",
+                "CIDR": "10.0.200.0/24",
+                "PortRange": {
+                    "From": 5432,
+                    "To": 5432
+                }
+            },
+            {
+                "Rule": 200,
+                "Egress": true,
+                "Protocol": "6",
+                "Action": "allow",
+                "CIDR": "0.0.0.0/0",
+                "PortRange": {
+                    "From": 443,
+                    "To": 443
+                }
+            },
+            {
+                "Rule": 300,
+                "Egress": true,
+                "Protocol": "6",
+                "Action": "allow",
+                "CIDR": "10.0.1.0/24",
+                "PortRange": {
+                    "From": 1024,
+                    "To": 65535
+                }
+            },
+            {
+                "Rule": 310,
+                "Egress": true,
+                "Protocol": "6",
+                "Action": "allow",
+                "CIDR": "10.0.2.0/24",
+                "PortRange": {
+                    "From": 1024,
+                    "To": 65535
+                }
+            },
+            {
+                "Rule": 32767,
+                "Egress": true,
+                "Protocol": "-1",
+                "Action": "deny",
+                "CIDR": "0.0.0.0/0",
+                "PortRange": null
+            },
+            {
+                "Rule": 100,
+                "Egress": false,
+                "Protocol": "6",
+                "Action": "allow",
+                "CIDR": "10.0.1.0/24",
+                "PortRange": {
+                    "From": 8080,
+                    "To": 8080
+                }
+            },
+            {
+                "Rule": 110,
+                "Egress": false,
+                "Protocol": "6",
+                "Action": "allow",
+                "CIDR": "10.0.2.0/24",
+                "PortRange": {
+                    "From": 8080,
+                    "To": 8080
+                }
+            },
+            {
+                "Rule": 200,
+                "Egress": false,
+                "Protocol": "6",
+                "Action": "allow",
+                "CIDR": "0.0.0.0/0",
+                "PortRange": {
+                    "From": 1024,
+                    "To": 65535
+                }
+            },
+            {
+                "Rule": 32767,
+                "Egress": false,
+                "Protocol": "-1",
+                "Action": "deny",
+                "CIDR": "0.0.0.0/0",
+                "PortRange": null
+            }
+        ]
+    },
+    {
+        "Default": true,
+        "Associations": [],
+        "Entries": [
+            {
+                "Rule": 100,
+                "Egress": true,
+                "Protocol": "-1",
+                "Action": "allow",
+                "CIDR": "0.0.0.0/0",
+                "PortRange": null
+            },
+            {
+                "Rule": 32767,
+                "Egress": true,
+                "Protocol": "-1",
+                "Action": "deny",
+                "CIDR": "0.0.0.0/0",
+                "PortRange": null
+            },
+            {
+                "Rule": 100,
+                "Egress": false,
+                "Protocol": "-1",
+                "Action": "allow",
+                "CIDR": "0.0.0.0/0",
+                "PortRange": null
+            },
+            {
+                "Rule": 32767,
+                "Egress": false,
+                "Protocol": "-1",
+                "Action": "deny",
+                "CIDR": "0.0.0.0/0",
+                "PortRange": null
+            }
+        ]
+    },
+    {
+        "Default": false,
+        "Associations": [
+            "<AWS-RESOURCE-ID>",
+            "<AWS-RESOURCE-ID>"
+        ],
+        "Entries": [
+            {
+                "Rule": 100,
+                "Egress": true,
+                "Protocol": "6",
+                "Action": "allow",
+                "CIDR": "10.0.10.0/24",
+                "PortRange": {
+                    "From": 1024,
+                    "To": 65535
+                }
+            },
+            {
+                "Rule": 110,
+                "Egress": true,
+                "Protocol": "6",
+                "Action": "allow",
+                "CIDR": "10.0.20.0/24",
+                "PortRange": {
+                    "From": 1024,
+                    "To": 65535
+                }
+            },
+            {
+                "Rule": 32767,
+                "Egress": true,
+                "Protocol": "-1",
+                "Action": "deny",
+                "CIDR": "0.0.0.0/0",
+                "PortRange": null
+            },
+            {
+                "Rule": 100,
+                "Egress": false,
+                "Protocol": "6",
+                "Action": "allow",
+                "CIDR": "10.0.10.0/24",
+                "PortRange": {
+                    "From": 5432,
+                    "To": 5432
+                }
+            },
+            {
+                "Rule": 110,
+                "Egress": false,
+                "Protocol": "6",
+                "Action": "allow",
+                "CIDR": "10.0.20.0/24",
+                "PortRange": {
+                    "From": 5432,
+                    "To": 5432
+                }
+            },
+            {
+                "Rule": 32767,
+                "Egress": false,
+                "Protocol": "-1",
+                "Action": "deny",
+                "CIDR": "0.0.0.0/0",
+                "PortRange": null
+            }
+        ]
+    }
+]
+
+==============================================================================
+6. VPC FLOW LOGS
+==============================================================================
+[
+    {
+        "Status": "SUCCESS",
+        "Traffic": "ALL",
+        "DestinationType": "s3",
+        "LogGroup": null,
+        "AggregationSeconds": 600,
+        "DeliverLogsError": null
+    },
+    {
+        "Status": "SUCCESS",
+        "Traffic": "ALL",
+        "DestinationType": "cloud-watch-logs",
+        "LogGroup": "/aws/vpc/cloud-security-portfolio-dev/flow-logs",
+        "AggregationSeconds": 600,
+        "DeliverLogsError": null
+    }
+]
+
+==============================================================================
+7. S3 GATEWAY ENDPOINT
+==============================================================================
+--------------------------------------------------------
+|                 DescribeVpcEndpoints                 |
++------------------+-----------------------------------+
+|  PrivateDNS      |  False                            |
+|  RouteTableCount |  4                                |
+|  Service         |  com.amazonaws.ap-southeast-1.s3  |
+|  State           |  available                        |
+|  Type            |  Gateway                          |
++------------------+-----------------------------------+
+
+==============================================================================
+8. PRIVATE COMPUTE INSTANCES
+==============================================================================
+[
+    {
+        "Type": "t3.micro",
+        "State": "running",
+        "Subnet": "<AWS-RESOURCE-ID>",
+        "Metadata": "required",
+        "RootDevice": "ebs"
+    },
+    {
+        "Type": "t3.micro",
+        "State": "running",
+        "Subnet": "<AWS-RESOURCE-ID>",
+        "Metadata": "required",
+        "RootDevice": "ebs"
+    }
+]
+
+==============================================================================
+9. PROJECT 02 SSM MANAGED INSTANCE STATUS
+==============================================================================
+-----------------------------------------------------------------------------------
+|                           DescribeInstanceInformation                           |
++--------------+-------------+---------------+-------------------+----------------+
+| AgentVersion | PingStatus  |   Platform    |  PlatformVersion  | ResourceType   |
++--------------+-------------+---------------+-------------------+----------------+
+|  3.3.5828.0  |  Online     |  Amazon Linux |  2023             |  EC2Instance   |
+|  3.3.5828.0  |  Online     |  Amazon Linux |  2023             |  EC2Instance   |
++--------------+-------------+---------------+-------------------+----------------+
+
+==============================================================================
+10. RDS DATABASE CONFIGURATION
+==============================================================================
+[
+    {
+        "Engine": "postgres",
+        "EngineVersion": "18.3",
+        "Class": "db.t3.micro",
+        "Status": "available",
+        "Storage": 20,
+        "StorageType": "gp3",
+        "Encrypted": true,
+        "PubliclyAccessible": false,
+        "MultiAZ": false,
+        "BackupRetentionDays": 7,
+        "DeletionProtection": true,
+        "Port": 5432
+    }
+]
+
+==============================================================================
+11. APPLICATION LOAD BALANCER
+==============================================================================
+-------------------------------------------------------------------
+|                      DescribeLoadBalancers                      |
++---------+---------+-------------------+---------+---------------+
+| AZCount | IPType  |      Scheme       |  State  |     Type      |
++---------+---------+-------------------+---------+---------------+
+|  2      |  ipv4   |  internet-facing  |  active |  application  |
++---------+---------+-------------------+---------+---------------+
+
+==============================================================================
+12. LOAD BALANCER LISTENERS
+==============================================================================
+[
+    {
+        "Protocol": "HTTP",
+        "Port": 80,
+        "DefaultActions": [
+            "forward"
+        ]
+    }
+]
+
+==============================================================================
+13. TARGET GROUP HEALTH
+==============================================================================
+----------------------------------------------
+|            DescribeTargetHealth            |
++--------------+-------+---------+-----------+
+|  Description | Port  | Reason  |   State   |
++--------------+-------+---------+-----------+
+|  None        |  8080 |  None   |  healthy  |
+|  None        |  8080 |  None   |  healthy  |
++--------------+-------+---------+-----------+

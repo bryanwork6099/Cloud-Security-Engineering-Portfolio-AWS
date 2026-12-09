@@ -1,0 +1,29 @@
+﻿Project: Project 01 - IAM Cross-Account Access
+Evidence: Source AssumeRole policy
+Date collected: 2026-12-09 10:10:23
+Policy: Project01-AssumeCrossAccountAuditRole
+Version: v1
+
+Policy document:
+{
+    "Version":  "2012-10-17",
+    "Statement":  [
+                      {
+                          "Effect":  "Allow",
+                          "Sid":  "AllowAssumeProject01AuditRole",
+                          "Resource":  "arn:aws:iam::<ACCOUNT_ID>:role/Project01-CrossAccountAuditRole",
+                          "Action":  "sts:AssumeRole"
+                      }
+                  ]
+}
+
+Validation:
+- Effect: Allow
+- Action: sts:AssumeRole
+- Resource: Project01-CrossAccountAuditRole
+- Source policy condition: None
+- ExternalId enforcement: Evaluated separately in target trust policy
+
+Note:
+The target role trust policy determines whether the source principal
+and required ExternalId satisfy the target role's trust conditions.

@@ -1,0 +1,52 @@
+﻿[
+    {
+        "Check":  "pytest-unit-tests",
+        "Status":  "PASS",
+        "ExitCode":  0
+    },
+    {
+        "Check":  "gitleaks-clean-scan",
+        "Status":  "PASS",
+        "ExitCode":  0
+    },
+    {
+        "Check":  "pre-commit-config-validation",
+        "Status":  "PASS",
+        "ExitCode":  0
+    },
+    {
+        "Check":  "pre-commit-gitleaks-scan",
+        "Status":  "PASS",
+        "ExitCode":  0
+    },
+    {
+        "Check":  "pip-audit-production",
+        "Status":  "PASS",
+        "ExitCode":  0
+    },
+    {
+        "Check":  "pip-audit-development",
+        "Status":  "PASS",
+        "ExitCode":  0
+    },
+    {
+        "Check":  "terraform-format-validation",
+        "Status":  "PASS",
+        "ExitCode":  0
+    },
+    {
+        "Check":  "terraform-configuration-validation",
+        "Status":  "PASS",
+        "ExitCode":  0
+    },
+    {
+        "Check":  "checkov-infrastructure-scan",
+        "Status":  "PASS",
+        "ExitCode":  0
+    },
+    {
+        "Check":  "semgrep-sast-scan",
+        "Status":  "PASS",
+        "ExitCode":  0
+    }
+]

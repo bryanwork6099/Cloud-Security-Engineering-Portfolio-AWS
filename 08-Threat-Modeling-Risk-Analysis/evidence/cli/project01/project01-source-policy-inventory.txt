@@ -1,0 +1,37 @@
+﻿Project: Project 01 - IAM Cross-Account Access
+Evidence: Source IAM policy inventory
+Date collected: 2026-12-09 10:09:26
+IAM user: inno-bryan
+
+Attached managed policies:
+{
+    "AttachedPolicies":  [
+                             {
+                                 "PolicyName":  "Project01-AssumeCrossAccountAuditRole",
+                                 "PolicyArn":  "arn:aws:iam::<ACCOUNT_ID>:policy/Project01-AssumeCrossAccountAuditRole"
+                             },
+                             {
+                                 "PolicyName":  "AmazonRDSFullAccess",
+                                 "PolicyArn":  "arn:aws:iam::aws:policy/AmazonRDSFullAccess"
+                             },
+                             {
+                                 "PolicyName":  "IAMUserChangePassword",
+                                 "PolicyArn":  "arn:aws:iam::aws:policy/IAMUserChangePassword"
+                             },
+                             {
+                                 "PolicyName":  "AWSCloudShellFullAccess",
+                                 "PolicyArn":  "arn:aws:iam::aws:policy/AWSCloudShellFullAccess"
+                             }
+                         ]
+}
+
+Inline policy names:
+{
+    "PolicyNames":  [
+
+                    ]
+}
+
+Note:
+This is a policy inventory. It does not by itself prove that
+the target role trust policy or AssumeRole validation is correct.

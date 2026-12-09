@@ -1,0 +1,240 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261204141551
+Username: INNOVATUS-BRYAN\INNOVATUS-BRYAN
+RunAs User: INNOVATUS-BRYAN\INNOVATUS-BRYAN
+Configuration Name:
+Machine: INNOVATUS-BRYAN (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 4984
+PSVersion: 5.1.26100.9818
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9818
+BuildVersion: 10.0.26100.9818
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+CI/CD SECURITY PIPELINE - CLI EVIDENCE COLLECTION
+Date: 2026-12-04 14:15:51
+Project: C:\Users\INNOVATUS-BRYAN\Documents\Side Project\AWS-Cloud-Security-Engineering-Portfolio\03-CICD-Security-Pipeline
+Python: C:\Users\INNOVATUS-BRYAN\Documents\Side Project\AWS-Cloud-Security-Engineering-Portfolio\03-CICD-Security-Pipeline\.venv\Scripts\python.exe
+Checkov: invoked through project Python environment
+
+========================================
+CHECK: pytest-unit-tests
+========================================
+============================= test session starts =============================
+platform win32 -- Python 3.15.2, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\INNOVATUS-BRYAN\Documents\Side Project\AWS-Cloud-Security-Engineering-Portfolio\03-CICD-Security-Pipeline\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\INNOVATUS-BRYAN\Documents\Side Project\AWS-Cloud-Security-Engineering-Portfolio\03-CICD-Security-Pipeline
+plugins: platformdirs-4.14.9
+collecting ... collected 3 items
+
+tests/test_app.py::test_homepage_returns_application_details PASSED      [ 33%]
+tests/test_app.py::test_health_endpoint PASSED                           [ 66%]
+tests/test_app.py::test_security_headers PASSED                          [100%]
+
+============================== 3 passed in 0.13s ==============================
+RESULT: PASS (exit code 0)
+
+========================================
+CHECK: gitleaks-clean-scan
+========================================
+gitleaks : [90m2:15PM[0m [32mINF[0m [1mscanned ~233259 bytes (233.26 KB) in 39.6ms[0m
+At C:\Users\INNOVATUS-BRYAN\Documents\Side
+Project\AWS-Cloud-Security-Engineering-Portfolio\03-CICD-Security-Pipeline\scripts\collect-evidence.ps1:105 char:9
++         gitleaks dir . `
++         ~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([90m2:15PM[0m...) in 39.6ms[0m:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+gitleaks : [90m2:15PM[0m [32mINF[0m [1mscanned ~233259 bytes (233.26 KB) in 39.6ms[0m
+At C:\Users\INNOVATUS-BRYAN\Documents\Side
+Project\AWS-Cloud-Security-Engineering-Portfolio\03-CICD-Security-Pipeline\scripts\collect-evidence.ps1:105 char:9
++         gitleaks dir . `
++         ~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([90m2:15PM[0m...) in 39.6ms[0m:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+[90m2:15PM[0m [32mINF[0m [1mno leaks found[0m
+[90m2:15PM[0m [32mINF[0m [1mno leaks found[0m
+RESULT: PASS (exit code 0)
+
+========================================
+CHECK: pre-commit-config-validation
+========================================
+RESULT: PASS (exit code 0)
+
+========================================
+CHECK: pre-commit-gitleaks-scan
+========================================
+Gitleaks project secret detection........................................Passed
+RESULT: PASS (exit code 0)
+
+========================================
+CHECK: pip-audit-production
+========================================
+python.exe : WARNING:venv:Actual environment location may have moved due to redirects, links or junctions.
+At C:\Users\INNOVATUS-BRYAN\Documents\Side
+Project\AWS-Cloud-Security-Engineering-Portfolio\03-CICD-Security-Pipeline\scripts\collect-evidence.ps1:130 char:9
++         & $VenvPython -m pip_audit -r requirements.txt
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING:venv:Ac...s or junctions.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+python.exe : WARNING:venv:Actual environment location may have moved due to redirects, links or junctions.
+At C:\Users\INNOVATUS-BRYAN\Documents\Side
+Project\AWS-Cloud-Security-Engineering-Portfolio\03-CICD-Security-Pipeline\scripts\collect-evidence.ps1:130 char:9
++         & $VenvPython -m pip_audit -r requirements.txt
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING:venv:Ac...s or junctions.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+  Requested location: "C:\Users\INNOVA~2\AppData\Local\Temp\tmpnckuz83b\Scripts\python.exe"
+  Requested location: "C:\Users\INNOVA~2\AppData\Local\Temp\tmpnckuz83b\Scripts\python.exe"
+  Actual location:    "C:\Users\INNOVATUS-BRYAN\AppData\Local\Temp\tmpnckuz83b\Scripts\python.exe"
+  Actual location:    "C:\Users\INNOVATUS-BRYAN\AppData\Local\Temp\tmpnckuz83b\Scripts\python.exe"
+No known vulnerabilities found
+No known vulnerabilities found
+RESULT: PASS (exit code 0)
+
+========================================
+CHECK: pip-audit-development
+========================================
+python.exe : WARNING:venv:Actual environment location may have moved due to redirects, links or junctions.
+At C:\Users\INNOVATUS-BRYAN\Documents\Side
+Project\AWS-Cloud-Security-Engineering-Portfolio\03-CICD-Security-Pipeline\scripts\collect-evidence.ps1:134 char:9
++         & $VenvPython -m pip_audit -r requirements-dev.txt
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING:venv:Ac...s or junctions.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+python.exe : WARNING:venv:Actual environment location may have moved due to redirects, links or junctions.
+At C:\Users\INNOVATUS-BRYAN\Documents\Side
+Project\AWS-Cloud-Security-Engineering-Portfolio\03-CICD-Security-Pipeline\scripts\collect-evidence.ps1:134 char:9
++         & $VenvPython -m pip_audit -r requirements-dev.txt
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (WARNING:venv:Ac...s or junctions.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+  Requested location: "C:\Users\INNOVA~2\AppData\Local\Temp\tmpm_dkytrb\Scripts\python.exe"
+  Requested location: "C:\Users\INNOVA~2\AppData\Local\Temp\tmpm_dkytrb\Scripts\python.exe"
+  Actual location:    "C:\Users\INNOVATUS-BRYAN\AppData\Local\Temp\tmpm_dkytrb\Scripts\python.exe"
+  Actual location:    "C:\Users\INNOVATUS-BRYAN\AppData\Local\Temp\tmpm_dkytrb\Scripts\python.exe"
+No known vulnerabilities found
+No known vulnerabilities found
+RESULT: PASS (exit code 0)
+
+========================================
+CHECK: terraform-format-validation
+========================================
+RESULT: PASS (exit code 0)
+
+========================================
+CHECK: terraform-configuration-validation
+========================================
+[32m[1mSuccess![0m The configuration is valid.
+[0m
+RESULT: PASS (exit code 0)
+
+========================================
+CHECK: checkov-infrastructure-scan
+========================================
+
+       _               _
+   ___| |__   ___  ___| | _______   __
+  / __| '_ \ / _ \/ __| |/ / _ \ \ / /
+ | (__| | | |  __/ (__|   < (_) \ V /
+  \___|_| |_|\___|\___|_|\_\___/ \_/
+
+By Prisma Cloud | version: 3.1.47
+RESULT: PASS (exit code 0)
+
+========================================
+CHECK: semgrep-sast-scan
+========================================
+wsl.exe :
+At C:\Users\INNOVATUS-BRYAN\Documents\Side
+Project\AWS-Cloud-Security-Engineering-Portfolio\03-CICD-Security-Pipeline\scripts\collect-evidence.ps1:160 char:9
++         wsl.exe --cd "$ProjectWsl" -- `
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (               :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+wsl.exe :
+At C:\Users\INNOVATUS-BRYAN\Documents\Side
+Project\AWS-Cloud-Security-Engineering-Portfolio\03-CICD-Security-Pipeline\scripts\collect-evidence.ps1:160 char:9
++         wsl.exe --cd "$ProjectWsl" -- `
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (               :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+
+
+ΓöîΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÉ
+ΓöîΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÉ
+Γöé Scan Status Γöé
+Γöé Scan Status Γöé
+ΓööΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÿ
+ΓööΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÿ
+  Scanning 2 files tracked by git with 3 Code rules:
+  Scanning 2 files tracked by git with 3 Code rules:
+  Scanning 2 files with 3 python rules.
+  Scanning 2 files with 3 python rules.
+
+
+
+
+ΓöîΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÉ
+ΓöîΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÉ
+Γöé Scan Summary Γöé
+Γöé Scan Summary Γöé
+ΓööΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÿ
+ΓööΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÿ
+Γ£à Scan completed successfully.
+Γ£à Scan completed successfully.
+ ΓÇó Findings: 0 (0 blocking)
+ ΓÇó Findings: 0 (0 blocking)
+ ΓÇó Rules run: 3
+ ΓÇó Rules run: 3
+ ΓÇó Targets scanned: 2
+ ΓÇó Targets scanned: 2
+ ΓÇó Parsed lines: ~100.0%
+ ΓÇó Parsed lines: ~100.0%
+ ΓÇó Scan skipped:
+ ΓÇó Scan skipped:
+   Γùª Files matching .semgrepignore patterns: 2
+   Γùª Files matching .semgrepignore patterns: 2
+ ΓÇó Scan was limited to files tracked by git
+ ΓÇó Scan was limited to files tracked by git
+ ΓÇó For a detailed list of skipped files and lines, run semgrep with the --verbose flag
+ ΓÇó For a detailed list of skipped files and lines, run semgrep with the --verbose flag
+Ran 3 rules on 2 files: 0 findings.
+Ran 3 rules on 2 files: 0 findings.
+If Semgrep missed a finding, please send us feedback to let us know!
+If Semgrep missed a finding, please send us feedback to let us know!
+See https://semgrep.dev/docs/reporting-false-negatives/
+See https://semgrep.dev/docs/reporting-false-negatives/
+RESULT: PASS (exit code 0)
+
+=== VALIDATION SUMMARY ===
+
+Check                              Status ExitCode
+-----                              ------ --------
+pytest-unit-tests                  PASS          0
+gitleaks-clean-scan                PASS          0
+pre-commit-config-validation       PASS          0
+pre-commit-gitleaks-scan           PASS          0
+pip-audit-production               PASS          0
+pip-audit-development              PASS          0
+terraform-format-validation        PASS          0
+terraform-configuration-validation PASS          0
+checkov-infrastructure-scan        PASS          0
+semgrep-sast-scan                  PASS          0
+
+
+Passed: 10
+Failed: 0
+Evidence directory: C:\Users\INNOVATUS-BRYAN\Documents\Side Project\AWS-Cloud-Security-Engineering-Portfolio\03-CICD-Security-Pipeline\evidence\cli\run-20261204-141551
+**********************
+Windows PowerShell transcript end
+End time: 20261204142244
+**********************
